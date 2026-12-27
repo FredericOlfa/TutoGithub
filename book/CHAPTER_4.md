@@ -1,4 +1,4 @@
-# Chapitre IV : La Roche Maurice
+# Chapitre IV : Toulouse
 
-Fred se rend à La Roche Maurice.
-Il offre des cadeaux
+Fred se rend à Toulouse.
+Il va avenue du général Barbot déposer des cadeaux par milliers chez Emilie et Simon.
