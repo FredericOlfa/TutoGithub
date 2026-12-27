@@ -1,4 +1,3 @@
-# Chapitre IV : La Roche Maurice
+# Chapitre IV : La Feuillée
 
-Fred se rend à La Roche Maurice.
-Il offre des cadeaux
+Fred se rend à La Feuillée.
