@@ -18,8 +18,9 @@ const places = [
   {
     name: "La Feuillée",
     chapter: "Chapitre IV",
-    description: "Fred prend la route pour La Feuillée.",
+    description: "Fred offre des cadeaux à La Feuillée.",
     coordinates: [48.3916742, -3.8555991],
+    givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_4.md"
   },
   {
