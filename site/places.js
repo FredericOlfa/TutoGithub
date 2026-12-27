@@ -8,6 +8,14 @@ const places = [
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_2.md"
   },
   {
+    name: "Houldizy",
+    chapter: "Chapitre II",
+    description: "Fred offre des cadeaux à Houldizy.",
+    coordinates: [49.8123, 4.6721],
+    givesGifts: true,
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_2.md"
+  },
+  {
     name: "La Feuillée",
     chapter: "Chapitre III",
     description: "Fred prend la route pour La Feuillée.",
@@ -17,8 +25,9 @@ const places = [
   {
     name: "La Roche-Maurice",
     chapter: "Chapitre IV",
-    description: "Son aventure se poursuit à La Roche-Maurice.",
+    description: "Fred offre des cadeaux à La Roche-Maurice.",
     coordinates: [48.4719455, -4.2035505],
+    givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_4.md"
   }
 ];

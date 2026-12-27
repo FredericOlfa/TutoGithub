@@ -13,10 +13,12 @@ It uses Leaflet and map tiles over the Internet; no build step is needed.
 To try it locally, run `python -m http.server 8000 --directory site` and open
 `http://localhost:8000`.
 
-When a chapter adds a destination, add an entry at the end of `site/places.js`
+When a chapter adds a destination, add an entry in story order to `site/places.js`
 with its name, chapter, description, `[latitude, longitude]` coordinates and
 link to the chapter. The map, dotted route and chapter cards use this list in
 order. The route is a straight line between stops, not a road itinerary.
+Set `givesGifts: true` on a stop where Fred gives gifts: he will pause there
+and gifts will appear around him.
 
 The GitHub Actions workflow deploys `site/` to GitHub Pages after changes are
 merged into `main`. The public site is available at
