@@ -32,12 +32,14 @@ Pour chaque changement, les contributeurs et les agents suivent ce workflow :
    directement sur `main`. Pour poursuivre une modification déjà en cours,
    utiliser sa branche et sa pull request existantes.
 2. Réaliser les modifications, effectuer les vérifications adaptées, examiner
-   le diff et créer un ou plusieurs commits ciblés. Pousser la branche sur
-   GitHub sans inclure de modifications étrangères à la demande.
+   le diff et créer un ou plusieurs commits ciblés avec des messages en anglais.
+   Pousser la branche sur GitHub sans inclure de modifications étrangères à la
+   demande.
 3. Ouvrir une pull request vers `main` décrivant les changements et les
    vérifications. Examiner la PR et les contrôles disponibles. Privilégier la
-   fusion « squash and merge » pour obtenir un seul commit sur `main`. Un agent
-   ne fusionne pas la PR sans demande ou autorisation explicite.
+   fusion « squash and merge » pour obtenir un seul commit sur `main`, avec un
+   message en anglais. Un agent ne fusionne pas la PR sans demande ou
+   autorisation explicite.
 4. Une fois la PR fusionnée, supprimer sa branche distante si elle existe
    encore. Revenir sur `main`, la mettre à jour et actualiser les références
    distantes, puis supprimer la branche locale fusionnée.
