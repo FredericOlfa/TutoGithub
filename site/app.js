@@ -88,7 +88,7 @@ if (typeof L === "undefined") {
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000);
-  const giftDuration = 3000;
+  const giftDuration = 5000;
   const totalDuration = duration + places.slice(1).filter(place => place.givesGifts).length * giftDuration
     + (places[places.length - 1].givesGifts ? 0 : 2000);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
