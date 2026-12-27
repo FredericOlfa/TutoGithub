@@ -5,3 +5,21 @@ This is a Github playground repository.
 You can do shit here.
 
 Nobody cares.
+
+## Fred's journey
+
+The static website in `site/` follows Fred's journey on an OpenStreetMap map.
+It uses Leaflet and map tiles over the Internet; no build step is needed.
+To try it locally, run `python -m http.server 8000 --directory site` and open
+`http://localhost:8000`.
+
+When a chapter adds a destination, add an entry at the end of `site/places.js`
+with its name, chapter, description, `[latitude, longitude]` coordinates and
+link to the chapter. The map, dotted route and chapter cards use this list in
+order. The route is a straight line between stops, not a road itinerary.
+
+The GitHub Actions workflow deploys `site/` to GitHub Pages after changes are
+merged into `main`. In the repository's **Settings → Pages**, select **GitHub
+Actions** as the build and deployment source. The workflow can also be started
+manually from the Actions tab. Fred's animation respects the visitor's reduced
+motion preference and can be paused or started using the button below the map.

@@ -1,0 +1,121 @@
+"use strict";
+
+const list = document.getElementById("stops-list");
+const toggle = document.getElementById("motion-toggle");
+const mapError = document.getElementById("map-error");
+
+places.forEach((place, index) => {
+  const item = document.createElement("li");
+  item.className = "stop";
+  const number = document.createElement("span");
+  number.className = "stop-number";
+  number.textContent = String(index + 1).padStart(2, "0");
+  const content = document.createElement("div");
+  const chapter = document.createElement("p");
+  chapter.className = "stop-chapter";
+  chapter.textContent = place.chapter;
+  const title = document.createElement("h3");
+  title.textContent = place.name;
+  const description = document.createElement("p");
+  description.className = "stop-description";
+  description.textContent = place.description;
+  const link = document.createElement("a");
+  link.href = place.link;
+  link.textContent = "Lire le chapitre ↗";
+  content.append(chapter, title, description, link);
+  item.append(number, content);
+  list.append(item);
+});
+
+if (typeof L === "undefined") {
+  mapError.hidden = false;
+} else {
+  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false });
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  tiles.on("tileerror", () => { mapError.hidden = false; });
+
+  const points = places.map(place => L.latLng(place.coordinates));
+  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9 }).addTo(map);
+  L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round" }).addTo(map);
+  points.forEach((point, index) => {
+    const marker = L.circleMarker(point, {
+      radius: 8, color: "#fff9ec", weight: 3, fillColor: "#d06445", fillOpacity: 1
+    }).addTo(map);
+    marker.bindTooltip(places[index].name, { permanent: true, direction: "top", offset: [0, -9], className: "place-label" });
+  });
+  if (points.length === 1) {
+    map.setView(points[0], 11);
+  } else {
+    map.fitBounds(L.latLngBounds(points), { padding: [65, 65], maxZoom: 11 });
+  }
+
+  const elf = L.divIcon({
+    className: "fred-marker",
+    iconSize: [68, 82],
+    iconAnchor: [34, 76],
+    html: `<div class="fred-dance" aria-hidden="true">
+      <svg viewBox="0 0 68 82" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
+        <g class="fred-leg fred-leg-left"><path d="M29 56 L25 69 L19 70" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="fred-leg fred-leg-right"><path d="M39 56 L43 69 L49 70" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="fred-arm fred-arm-left"><path d="M25 42 Q17 45 14 38" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/></g>
+        <g class="fred-arm fred-arm-right"><path d="M43 42 Q51 45 54 37" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/></g>
+        <path d="M24 39 Q34 34 44 39 L47 57 Q34 64 21 57 Z" fill="#567f58" stroke="#304839" stroke-width="2"/>
+        <path d="M23 51 Q34 55 45 51" fill="none" stroke="#e9b65d" stroke-width="3"/>
+        <circle cx="34" cy="31" r="13" fill="#f3c9a0" stroke="#304839" stroke-width="2"/>
+        <circle cx="30" cy="31" r="1.3" fill="#304839"/><circle cx="38" cy="31" r="1.3" fill="#304839"/>
+        <path d="M31 36 Q34 39 38 36" fill="none" stroke="#a9574c" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M20 25 Q23 10 39 4 Q37 15 47 23 Q34 19 20 25Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="39" cy="4" r="3" fill="#e9b65d"/>
+      </svg>
+    </div>`
+  });
+  const fred = L.marker(points[0], { icon: elf, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
+  const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
+  const duration = Math.max(10000, segments.length * 14000);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !reducedMotion.matches && totalDistance > 0;
+  let elapsed = 0;
+  let lastFrame;
+
+  function updateButton() {
+    toggle.setAttribute("aria-pressed", String(playing));
+    toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Faire danser Fred';
+    fred.getElement().classList.toggle("is-paused", !playing);
+  }
+
+  function frame(time) {
+    if (playing) {
+      if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % (duration + 2000);
+      let remaining = Math.min(elapsed / duration, 1) * totalDistance;
+      let position = points[points.length - 1];
+      for (let i = 0; i < segments.length; i++) {
+        if (segments[i] > 0 && remaining <= segments[i]) {
+          const fraction = remaining / segments[i];
+          const start = map.project(points[i], 0);
+          const end = map.project(points[i + 1], 0);
+          position = map.unproject(start.add(end.subtract(start).multiplyBy(fraction)), 0);
+          break;
+        }
+        remaining -= segments[i];
+      }
+      fred.setLatLng(position);
+    }
+    lastFrame = time;
+    requestAnimationFrame(frame);
+  }
+
+  toggle.disabled = totalDistance === 0;
+  toggle.addEventListener("click", () => {
+    playing = !playing;
+    lastFrame = undefined;
+    updateButton();
+  });
+  updateButton();
+  requestAnimationFrame(frame);
+}
