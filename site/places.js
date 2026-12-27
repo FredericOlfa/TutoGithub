@@ -9,33 +9,33 @@ const places = [
   },
   {
     name: "Houldizy",
-    chapter: "Chapitre II",
+    chapter: "Chapitre III",
     description: "Fred offre des cadeaux à Houldizy.",
     coordinates: [49.8123, 4.6721],
     givesGifts: true,
-    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_2.md"
-  },
-  {
-    name: "La Feuillée",
-    chapter: "Chapitre III",
-    description: "Fred prend la route pour La Feuillée.",
-    coordinates: [48.3916742, -3.8555991],
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_3.md"
   },
   {
-    name: "La Roche-Maurice",
+    name: "La Feuillée",
     chapter: "Chapitre IV",
-    description: "Fred offre des cadeaux à La Roche-Maurice.",
-    coordinates: [48.4719455, -4.2035505],
-    givesGifts: true,
+    description: "Fred prend la route pour La Feuillée.",
+    coordinates: [48.3916742, -3.8555991],
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_4.md"
   },
   {
-    name: "Toulouse",
+    name: "La Roche-Maurice",
     chapter: "Chapitre V",
+    description: "Fred offre des cadeaux à La Roche-Maurice.",
+    coordinates: [48.4719455, -4.2035505],
+    givesGifts: true,
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_5.md"
+  },
+  {
+    name: "Toulouse",
+    chapter: "Chapitre VI",
     description: "Fred offre des cadeaux à Toulouse.",
     coordinates: [43.6047, 1.4442],
     givesGifts: true,
-    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_5.md"
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_6.md"
   }
 ];
