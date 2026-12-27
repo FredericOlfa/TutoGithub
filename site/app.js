@@ -86,9 +86,10 @@ if (typeof L === "undefined") {
   });
   const fred = L.marker(points[0], { icon: elf, interactive: false, zIndexOffset: 1000 }).addTo(map);
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
+  const runDistance = 100000;
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000);
-  const giftDuration = 3000;
+  const giftDuration = 5000;
   const totalDuration = duration + places.slice(1).filter(place => place.givesGifts).length * giftDuration
     + (places[places.length - 1].givesGifts ? 0 : 2000);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,7 +99,7 @@ if (typeof L === "undefined") {
 
   function updateButton() {
     toggle.setAttribute("aria-pressed", String(playing));
-    toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Faire danser Fred';
+    toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Reprendre le voyage';
     fred.getElement().classList.toggle("is-paused", !playing);
   }
 
@@ -108,6 +109,7 @@ if (typeof L === "undefined") {
       let remaining = elapsed;
       let position = points[points.length - 1];
       let giving = false;
+      let running = false;
       for (let i = 0; i < segments.length; i++) {
         const travelTime = duration * segments[i] / totalDistance;
         if (remaining < travelTime) {
@@ -115,6 +117,7 @@ if (typeof L === "undefined") {
           const start = map.project(points[i], 0);
           const end = map.project(points[i + 1], 0);
           position = map.unproject(start.add(end.subtract(start).multiplyBy(fraction)), 0);
+          running = segments[i] >= runDistance;
           break;
         }
         remaining -= travelTime;
@@ -129,6 +132,7 @@ if (typeof L === "undefined") {
       }
       fred.setLatLng(position);
       fred.getElement().classList.toggle("is-giving", giving);
+      fred.getElement().classList.toggle("is-running", running);
     }
     lastFrame = time;
     requestAnimationFrame(frame);

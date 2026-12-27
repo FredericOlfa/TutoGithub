@@ -44,7 +44,7 @@ h1 em { color: var(--orange); font-weight: 400; }
 .fred-marker { background: transparent; border: 0; }
 .fred-gifts { display: none; position: absolute; left: 34px; top: 40px; pointer-events: none; }
 .is-giving .fred-gifts { display: block; }
-.fred-gifts span { position: absolute; font-size: 20px; animation: gift 1.5s ease-out infinite; }
+.fred-gifts span { position: absolute; font-size: 28px; animation: gift 2.5s ease-out infinite; }
 .fred-gifts span:nth-child(1) { --gift-x: -48px; --gift-y: -45px; }
 .fred-gifts span:nth-child(2) { --gift-x: 0px; --gift-y: -65px; animation-delay: .3s; }
 .fred-gifts span:nth-child(3) { --gift-x: 48px; --gift-y: -45px; animation-delay: .6s; }
@@ -53,9 +53,13 @@ h1 em { color: var(--orange); font-weight: 400; }
 .fred-leg, .fred-arm { transform-origin: 34px 50px; animation: swing .55s ease-in-out infinite alternate; }
 .fred-leg-right, .fred-arm-left { animation-direction: alternate-reverse; }
 .is-paused .fred-dance, .is-paused .fred-leg, .is-paused .fred-arm, .is-paused .fred-gifts span { animation-play-state: paused; }
+.is-running .fred-dance { animation: run-bounce .28s ease-in-out infinite alternate; }
+.is-running .fred-leg, .is-running .fred-arm { animation-duration: .28s; }
+.is-running .fred-leg-left, .is-running .fred-arm-right { animation-direction: alternate-reverse; }
 @keyframes gift { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(calc(-50% + var(--gift-x)), calc(-50% + var(--gift-y))) scale(1); } }
 @keyframes dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-5px) rotate(8deg); } }
 @keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes run-bounce { from { transform: translateY(0) rotate(-3deg) scaleX(.96); } to { transform: translateY(-8px) rotate(3deg) scaleX(.96); } }
 .journey-footer { min-height: 72px; padding: 15px 28px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
 .legend { display: flex; align-items: center; gap: 10px; color: #91a092; font-size: 9px; font-weight: 700; letter-spacing: .09em; }
 .legend-line { width: 32px; border-top: 3px dotted var(--orange); }
