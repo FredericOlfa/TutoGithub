@@ -14,7 +14,7 @@ La Roche Maurice.
   des exemples simples et reproductibles.
 - Conserver la cohérence de l'histoire et des personnages ; consulter les
   chapitres existants avant d'ajouter un élément narratif.
-- Les chapitres sont dans `book/`, en Markdown et actuellement en anglais.
+- Les chapitres sont dans `book/`, en Markdown et actuellement en français.
   Respecter leur langue et leur style simple, sauf demande contraire.
 - Limiter les modifications à la demande ; ne pas réécrire les chapitres ni
   corriger les exemples existants sans nécessité.

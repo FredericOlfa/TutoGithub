@@ -1,4 +1,4 @@
-# Chapter II: Christmas in Signy-le-Petit
+# Chapitre II : Noël à Signy-le-Petit
 
-Fred is in Signy-le-Petit.
-He is preparing his Christmas presents: toilet seats decorated with Christmas designs.
+Fred est à Signy-le-Petit.
+Il prépare ses cadeaux de Noël : des abattants de toilettes décorés pour Noël.
