@@ -4,7 +4,14 @@ const list = document.getElementById("stops-list");
 const toggle = document.getElementById("motion-toggle");
 const mapError = document.getElementById("map-error");
 
-places.forEach((place, index) => {
+const introduction = {
+  chapter: "Introduction · Chapitre I",
+  name: "Il était une fois...",
+  description: "Découvrez Frédéric, le petit lutin qui travaille avec le Père Noël à l’usine Olfa.",
+  link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_1.md"
+};
+
+[introduction, ...places].forEach((place, index) => {
   const item = document.createElement("li");
   item.className = "stop";
   const number = document.createElement("span");
