@@ -1,3 +1,3 @@
-# CHAPTER 4 : La roche Maurice
+# CHAPTER IV : La Roche Maurice
 
-Fred go to La Roche Maurice
+Fred goes to La Roche Maurice

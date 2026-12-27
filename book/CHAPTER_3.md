@@ -1,3 +1,3 @@
-# Chapter III
+# Chapter III: La Feuillée
 
-Fred go to La Feuillée.
+Fred goes to La Feuillée.
