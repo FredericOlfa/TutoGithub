@@ -16,6 +16,9 @@ La Roche Maurice.
   chapitres existants avant d'ajouter un élément narratif.
 - Les chapitres sont dans `book/`, en Markdown et actuellement en français.
   Respecter leur langue et leur style simple, sauf demande contraire.
+- Lorsqu'un chapitre est créé ou modifié, vérifier que `site/places.js` reste
+  cohérent avec l'histoire et le mettre à jour si nécessaire : lieux dans l'ordre
+  du récit, chapitre, description, coordonnées, lien et cadeaux éventuels.
 - Limiter les modifications à la demande ; ne pas réécrire les chapitres ni
   corriger les exemples existants sans nécessité.
 - Préserver les modifications déjà présentes et éviter les commandes Git
