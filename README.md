@@ -19,7 +19,9 @@ link to the chapter. The map, dotted route and chapter cards use this list in
 order. The route is a straight line between stops, not a road itinerary.
 
 The GitHub Actions workflow deploys `site/` to GitHub Pages after changes are
-merged into `main`. In the repository's **Settings → Pages**, select **GitHub
-Actions** as the build and deployment source. The workflow can also be started
-manually from the Actions tab. Fred's animation respects the visitor's reduced
-motion preference and can be paused or started using the button below the map.
+merged into `main`. The public site is available at
+[https://fredericolfa.github.io/TutoGithub/](https://fredericolfa.github.io/TutoGithub/).
+In the repository's **Settings → Pages**, select **GitHub Actions** as the
+build and deployment source. The workflow can also be started manually from
+the Actions tab. Fred's animation respects the visitor's reduced motion
+preference and can be paused or started using the button below the map.
