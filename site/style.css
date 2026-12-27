@@ -42,6 +42,9 @@ h1 em { color: var(--orange); font-weight: 400; }
 .leaflet-tooltip.place-label { border: 0; border-radius: 5px; padding: 6px 9px; color: var(--ink); background: #fffefa; box-shadow: 0 2px 8px #2a473322; font-size: 11px; font-weight: 700; }
 .leaflet-tooltip-top.place-label::before { border-top-color: #fffefa; }
 .fred-marker { background: transparent; border: 0; }
+.fred-speech { display: none; position: absolute; bottom: 78px; left: 34px; width: max-content; max-width: 220px; padding: 8px 11px; transform: translateX(-50%); border-radius: 9px; background: #fffefa; box-shadow: 0 3px 12px #2a473333; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.4; text-align: center; pointer-events: none; }
+.fred-speech::after { position: absolute; bottom: -5px; left: calc(50% - 5px); width: 10px; height: 10px; transform: rotate(45deg); background: #fffefa; content: ""; }
+.is-speaking .fred-speech { display: block; }
 .fred-gifts { display: none; position: absolute; left: 34px; top: 40px; pointer-events: none; }
 .is-giving .fred-gifts { display: block; }
 .fred-gifts span { position: absolute; font-size: 28px; animation: gift 2.5s ease-out infinite; }
