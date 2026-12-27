@@ -1,3 +1,3 @@
-# CHAPTER 3 : La roche Maurice
+# Chapter III: La Feuillée
 
-Fred go to La Roche Maurice
+Fred goes to La Feuillée.
