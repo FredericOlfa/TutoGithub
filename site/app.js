@@ -64,7 +64,8 @@ if (typeof L === "undefined") {
     className: "fred-marker",
     iconSize: [68, 82],
     iconAnchor: [34, 76],
-    html: `<div class="fred-gifts" aria-hidden="true">
+    html: `<div class="fred-speech" role="status" aria-live="polite"></div>
+    <div class="fred-gifts" aria-hidden="true">
       <span>🎁</span><span>🎁</span><span>🎁</span>
     </div>
     <div class="fred-dance" aria-hidden="true">
@@ -103,13 +104,25 @@ if (typeof L === "undefined") {
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000) / 3;
+  const stopDuration = 2500;
   const giftDuration = 5000;
-  const totalDuration = duration + places.slice(1).filter(place => place.givesGifts).length * giftDuration
-    + (places[places.length - 1].givesGifts ? 0 : 2000);
+  const arrivalDuration = place => place.givesGifts ? giftDuration : stopDuration;
+  const totalDuration = duration + places.reduce((sum, place) => sum + arrivalDuration(place), 0);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches && totalDistance > 0;
   let elapsed = 0;
   let lastFrame;
+  const speech = fred.getElement().querySelector(".fred-speech");
+
+  function updateSpeech(place) {
+    const message = `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
+    if (speech.textContent !== message) speech.textContent = message;
+  }
+
+  if (!playing) {
+    updateSpeech(places[0]);
+    fred.getElement().classList.add("is-speaking");
+  }
 
   function updateButton() {
     toggle.setAttribute("aria-pressed", String(playing));
@@ -124,30 +137,42 @@ if (typeof L === "undefined") {
       let position = points[points.length - 1];
       let giving = false;
       let running = false;
-      for (let i = 0; i < segments.length; i++) {
-        const travelTime = duration * segments[i] / totalDistance;
-        if (remaining < travelTime) {
-          const fraction = remaining / travelTime;
-          const start = map.project(points[i], 0);
-          const end = map.project(points[i + 1], 0);
-          position = map.unproject(start.add(end.subtract(start).multiplyBy(fraction)), 0);
-          running = true;
-          fred.getElement().style.setProperty("--run-direction", end.x < start.x ? "-1" : "1");
-          break;
-        }
-        remaining -= travelTime;
-        if (places[i + 1].givesGifts) {
-          if (remaining < giftDuration) {
-            position = points[i + 1];
-            giving = true;
+      let speaking = false;
+      const firstPlace = places[0];
+      if (remaining < arrivalDuration(firstPlace)) {
+        position = points[0];
+        giving = Boolean(firstPlace.givesGifts);
+        speaking = true;
+        updateSpeech(firstPlace);
+      } else {
+        remaining -= arrivalDuration(firstPlace);
+        for (let i = 0; i < segments.length; i++) {
+          const travelTime = duration * segments[i] / totalDistance;
+          if (remaining < travelTime) {
+            const fraction = remaining / travelTime;
+            const start = map.project(points[i], 0);
+            const end = map.project(points[i + 1], 0);
+            position = map.unproject(start.add(end.subtract(start).multiplyBy(fraction)), 0);
+            running = true;
+            fred.getElement().style.setProperty("--run-direction", end.x < start.x ? "-1" : "1");
             break;
           }
-          remaining -= giftDuration;
+          remaining -= travelTime;
+          const place = places[i + 1];
+          if (remaining < arrivalDuration(place)) {
+            position = points[i + 1];
+            giving = Boolean(place.givesGifts);
+            speaking = true;
+            updateSpeech(place);
+            break;
+          }
+          remaining -= arrivalDuration(place);
         }
       }
       fred.setLatLng(position);
       fred.getElement().classList.toggle("is-giving", giving);
       fred.getElement().classList.toggle("is-running", running);
+      fred.getElement().classList.toggle("is-speaking", speaking);
     }
     lastFrame = time;
     requestAnimationFrame(frame);
