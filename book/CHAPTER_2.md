@@ -1,4 +1,3 @@
 # Chapter II
 
-
-Fred go to La Feuillée
+Fred go to La Feuillée.
