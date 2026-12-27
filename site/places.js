@@ -29,5 +29,13 @@ const places = [
     coordinates: [48.4719455, -4.2035505],
     givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_4.md"
+  },
+  {
+    name: "Toulouse",
+    chapter: "Chapitre V",
+    description: "Fred offre des cadeaux à Toulouse.",
+    coordinates: [43.6047, 1.4442],
+    givesGifts: true,
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_5.md"
   }
 ];
