@@ -64,7 +64,10 @@ if (typeof L === "undefined") {
     className: "fred-marker",
     iconSize: [68, 82],
     iconAnchor: [34, 76],
-    html: `<div class="fred-dance" aria-hidden="true">
+    html: `<div class="fred-gifts" aria-hidden="true">
+      <span>🎁</span><span>🎁</span><span>🎁</span>
+    </div>
+    <div class="fred-dance" aria-hidden="true">
       <svg viewBox="0 0 68 82" xmlns="http://www.w3.org/2000/svg">
         <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
         <g class="fred-leg fred-leg-left"><path d="M29 56 L25 69 L19 70" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -85,6 +88,9 @@ if (typeof L === "undefined") {
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000);
+  const giftDuration = 3000;
+  const totalDuration = duration + places.slice(1).filter(place => place.givesGifts).length * giftDuration
+    + (places[places.length - 1].givesGifts ? 0 : 2000);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches && totalDistance > 0;
   let elapsed = 0;
@@ -98,20 +104,31 @@ if (typeof L === "undefined") {
 
   function frame(time) {
     if (playing) {
-      if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % (duration + 2000);
-      let remaining = Math.min(elapsed / duration, 1) * totalDistance;
+      if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % totalDuration;
+      let remaining = elapsed;
       let position = points[points.length - 1];
+      let giving = false;
       for (let i = 0; i < segments.length; i++) {
-        if (segments[i] > 0 && remaining <= segments[i]) {
-          const fraction = remaining / segments[i];
+        const travelTime = duration * segments[i] / totalDistance;
+        if (remaining < travelTime) {
+          const fraction = remaining / travelTime;
           const start = map.project(points[i], 0);
           const end = map.project(points[i + 1], 0);
           position = map.unproject(start.add(end.subtract(start).multiplyBy(fraction)), 0);
           break;
         }
-        remaining -= segments[i];
+        remaining -= travelTime;
+        if (places[i + 1].givesGifts) {
+          if (remaining < giftDuration) {
+            position = points[i + 1];
+            giving = true;
+            break;
+          }
+          remaining -= giftDuration;
+        }
       }
       fred.setLatLng(position);
+      fred.getElement().classList.toggle("is-giving", giving);
     }
     lastFrame = time;
     requestAnimationFrame(frame);
