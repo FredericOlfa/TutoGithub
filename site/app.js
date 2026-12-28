@@ -43,6 +43,8 @@ if (typeof L === "undefined") {
   followStatus.textContent = "Suivi indisponible";
 } else {
   const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0.25 });
+  map.createPane("fredPane");
+  map.getPane("fredPane").style.zIndex = "651";
   L.control.zoom({ position: "bottomright" }).addTo(map);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -117,7 +119,7 @@ if (typeof L === "undefined") {
       </svg>
     </div>`
   });
-  const fred = L.marker(points[0], { icon: elf, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  const fred = L.marker(points[0], { icon: elf, interactive: false, pane: "fredPane", zIndexOffset: 1000 }).addTo(map);
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const segmentWeights = segments.map(distance => Math.sqrt(distance));
