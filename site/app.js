@@ -3,6 +3,7 @@
 const list = document.getElementById("stops-list");
 const toggle = document.getElementById("motion-toggle");
 const mapError = document.getElementById("map-error");
+const adaptiveZoom = document.getElementById("adaptive-zoom");
 const radius = document.getElementById("follow-radius");
 const radiusValue = document.getElementById("radius-value");
 const recenter = document.getElementById("recenter");
@@ -42,18 +43,22 @@ if (typeof L === "undefined") {
   mapError.hidden = false;
   followStatus.textContent = "Suivi indisponible";
 } else {
-  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0.25 });
+  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0 });
   map.createPane("fredPane");
   map.getPane("fredPane").style.zIndex = "651";
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // Keep a low-resolution map underneath while detailed tiles load.
+  L.tileLayer(tileUrl, { maxZoom: 19, maxNativeZoom: 2, attribution }).addTo(map);
+  const tiles = L.tileLayer(tileUrl, {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    attribution
   }).addTo(map);
   tiles.on("tileerror", () => { mapError.hidden = false; });
 
   const points = places.map(place => L.latLng(place.coordinates));
-  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9, noClip: true }).addTo(map);
+  const route = L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9, noClip: true }).addTo(map);
   // Keep the dash pattern anchored to the route instead of restarting at the viewport edge.
   L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round", noClip: true }).addTo(map);
   points.forEach((point, index) => {
@@ -120,15 +125,50 @@ if (typeof L === "undefined") {
     </div>`
   });
   const fred = L.marker(points[0], { icon: elf, interactive: false, pane: "fredPane", zIndexOffset: 1000 }).addTo(map);
+  const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
+  const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
+  const segmentWeights = segments.map(distance => Math.sqrt(distance));
+  const totalWeight = segmentWeights.reduce((sum, weight) => sum + weight, 0);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let currentSegment = 0;
   let following = true;
   let updatingView = false;
+  let zoomTarget;
+  let zoomStart;
+  let zoomFrom;
+  let zooming = false;
 
-  function followFred() {
+  function followFred(time = performance.now(), immediate = false) {
     const position = fred.getLatLng();
-    const bounds = position.toBounds(Number(radius.value) * 2000);
-    const zoom = Math.min(map.getBoundsZoom(bounds), 19);
+    const segmentRadius = Math.max(5, (segments[currentSegment] ?? Infinity) / 2000);
+    const followRadius = adaptiveZoom.checked ? segmentRadius : Number(radius.value);
+    const bounds = position.toBounds(followRadius * 2000);
+    const target = Math.min(Math.floor(map.getBoundsZoom(bounds) * 4) / 4, 19);
+    if (target !== zoomTarget) {
+      zoomTarget = target;
+      zoomFrom = map.getZoom();
+      zoomStart = time;
+    }
+    const progress = reducedMotion.matches || immediate ? 1 : Math.min(Math.max((time - zoomStart) / 1800, 0), 1);
+    const easing = progress * progress * (3 - 2 * progress);
+    const zoom = zoomFrom + (zoomTarget - zoomFrom) * easing;
     updatingView = true;
-    if (map.getZoom() !== zoom) {
+    if (zooming && progress === 1) {
+      const zoomChanged = map.getZoom() !== zoom;
+      map._move(position, zoom);
+      if (!zoomChanged) map.fire("zoom");
+      map._moveEnd(true);
+      zooming = false;
+    } else if (map.getZoom() !== zoom && progress < 1) {
+      // Use Leaflet's flyTo movement so existing tiles stay visible while Fred moves.
+      if (!zooming) {
+        map._moveStart(true);
+        zooming = true;
+      }
+      map._move(position, zoom, { flyTo: true });
+      // Reproject paths to keep route and stop markers at their normal size.
+      map.getRenderer(route)._reset();
+    } else if (map.getZoom() !== zoom) {
       map.setView(position, zoom, { animate: false });
     } else {
       const offset = map.latLngToContainerPoint(position).subtract(map.getSize().divideBy(2)).round();
@@ -139,6 +179,7 @@ if (typeof L === "undefined") {
 
   function resumeFollowing() {
     following = true;
+    zoomTarget = undefined;
     recenter.hidden = true;
     followStatus.textContent = "Suivi de Fred activé";
     followFred();
@@ -147,6 +188,13 @@ if (typeof L === "undefined") {
   function suspendFollowing() {
     if (!updatingView && following) {
       following = false;
+      if (zooming) {
+        updatingView = true;
+        map.fire("zoom");
+        map._moveEnd(true);
+        updatingView = false;
+        zooming = false;
+      }
       recenter.hidden = false;
       followStatus.textContent = "Suivi suspendu";
     }
@@ -162,18 +210,22 @@ if (typeof L === "undefined") {
     radiusValue.value = `${radius.value} km`;
     resumeFollowing();
   });
+  adaptiveZoom.addEventListener("change", () => {
+    radius.disabled = adaptiveZoom.checked;
+    resumeFollowing();
+  });
   recenter.addEventListener("click", resumeFollowing);
-  radius.disabled = false;
-  followFred();
+  adaptiveZoom.disabled = false;
+  radius.disabled = adaptiveZoom.checked;
+  followFred(performance.now(), true);
 
-  const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
-  const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000) / 3;
+  const travelTimes = segmentWeights.map(weight => weight > 0 ? Math.max(3000, duration * weight / totalWeight) : 0);
   const stopDuration = 2500;
   const giftDuration = 5000;
   const arrivalDuration = place => place.givesGifts ? giftDuration : stopDuration;
-  const totalDuration = duration + places.reduce((sum, place) => sum + arrivalDuration(place), 0);
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
+    places.reduce((sum, place) => sum + arrivalDuration(place), 0);
   let playing = !reducedMotion.matches && totalDistance > 0;
   let elapsed = 0;
   let lastFrame;
@@ -212,8 +264,9 @@ if (typeof L === "undefined") {
       } else {
         remaining -= arrivalDuration(firstPlace);
         for (let i = 0; i < segments.length; i++) {
-          const travelTime = duration * segments[i] / totalDistance;
+          const travelTime = travelTimes[i];
           if (remaining < travelTime) {
+            currentSegment = i;
             const fraction = remaining / travelTime;
             const start = map.project(points[i], 0);
             const end = map.project(points[i + 1], 0);
@@ -226,6 +279,7 @@ if (typeof L === "undefined") {
           const place = places[i + 1];
           if (remaining < arrivalDuration(place)) {
             position = points[i + 1];
+            currentSegment = i;
             giving = Boolean(place.givesGifts);
             speaking = true;
             updateSpeech(place);
@@ -235,11 +289,11 @@ if (typeof L === "undefined") {
         }
       }
       fred.setLatLng(position);
-      if (following) followFred();
       fred.getElement().classList.toggle("is-giving", giving);
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);
     }
+    if (following) followFred(time);
     lastFrame = time;
     requestAnimationFrame(frame);
   }
