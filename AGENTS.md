@@ -32,8 +32,10 @@ Pour chaque changement, les contributeurs et les agents suivent ce workflow :
 
 1. Vérifier l'état du dépôt et préserver tout travail existant. Partir de
    `main` à jour, puis créer une branche dédiée au changement. Ne pas travailler
-   directement sur `main`. Pour poursuivre une modification déjà en cours,
-   utiliser sa branche et sa pull request existantes.
+   directement sur `main`. Les agents travaillent toujours dans un worktree
+   dédié à cette branche, jamais directement dans le worktree principal. Pour
+   poursuivre une modification déjà en cours, utiliser sa branche et sa pull
+   request existantes, dans leur worktree dédié.
 2. Réaliser les modifications, effectuer les vérifications adaptées, examiner
    le diff et créer un ou plusieurs commits ciblés avec des messages en anglais.
    Pousser la branche sur GitHub sans inclure de modifications étrangères à la
@@ -44,8 +46,12 @@ Pour chaque changement, les contributeurs et les agents suivent ce workflow :
    message en anglais. Un agent ne fusionne pas la PR sans demande ou
    autorisation explicite.
 4. Une fois la PR fusionnée, supprimer sa branche distante si elle existe
-   encore. Revenir sur `main`, la mettre à jour et actualiser les références
-   distantes, puis supprimer la branche locale fusionnée.
+   encore. Mettre à jour `main` dans le worktree principal et actualiser les
+   références distantes. Vérifier que le worktree dédié ne contient aucun
+   travail à conserver, y compris les fichiers non suivis ou ignorés, et qu'il
+   n'est pas utilisé par une autre session. Le supprimer avec
+   `git worktree remove`, puis supprimer la branche locale fusionnée. En cas de
+   doute, demander avant de supprimer quoi que ce soit.
 
 Après une fusion squash, Git peut refuser la suppression locale avec
 `git branch -d`, car les commits d'origine ne sont pas dans l'historique de
