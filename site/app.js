@@ -74,15 +74,22 @@ if (typeof L === "undefined") {
           <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
           <g class="fred-leg fred-leg-left"><path d="M29 56 L25 69 L19 70" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
           <g class="fred-leg fred-leg-right"><path d="M39 56 L43 69 L49 70" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <g class="fred-arm fred-arm-left"><path d="M25 42 Q17 45 14 38" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/></g>
-          <g class="fred-arm fred-arm-right"><path d="M43 42 Q51 45 54 37" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/></g>
+          <g class="fred-arm fred-arm-left">
+            <path d="M25 42 Q17 45 14 38" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="14" cy="38" r="2.5" fill="#f3c9a0"/>
+          </g>
+          <g class="fred-arm fred-arm-right">
+            <path d="M43 42 Q51 45 54 37" fill="none" stroke="#476a4c" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="54" cy="37" r="2.5" fill="#f3c9a0"/>
+          </g>
           <path d="M24 39 Q34 34 44 39 L47 57 Q34 64 21 57 Z" fill="#567f58" stroke="#304839" stroke-width="2"/>
           <path d="M23 51 Q34 55 45 51" fill="none" stroke="#e9b65d" stroke-width="3"/>
           <circle cx="34" cy="31" r="13" fill="#f3c9a0" stroke="#304839" stroke-width="2"/>
           <circle cx="30" cy="31" r="1.3" fill="#304839"/><circle cx="38" cy="31" r="1.3" fill="#304839"/>
           <path d="M31 36 Q34 39 38 36" fill="none" stroke="#a9574c" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M20 25 Q23 10 39 4 Q37 15 47 23 Q34 19 20 25Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="39" cy="4" r="3" fill="#e9b65d"/>
+          <path d="M20 25 Q20 13 30 7 Q36 3 41 4 Q36 10 40 15 Q43 19 47 23 L47 25 Q34 21 20 26Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 25 Q34 21 47 25" fill="none" stroke="#e9b65d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="41" cy="4" r="3" fill="#e9b65d"/>
         </g>
         <g class="fred-running-view">
           <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
