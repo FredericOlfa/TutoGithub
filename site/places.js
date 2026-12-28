@@ -38,5 +38,12 @@ const places = [
     coordinates: [43.6047, 1.4442],
     givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_6.md"
+  },
+  {
+    name: "Signy-le-Petit",
+    chapter: "Chapitre VII",
+    description: "Fred rentre chez lui à Signy-le-Petit, sans s'arrêter à Lyon.",
+    coordinates: [49.9037976, 4.2787584],
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_7.md"
   }
 ];
