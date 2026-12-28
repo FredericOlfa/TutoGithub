@@ -24,26 +24,34 @@ const places = [
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_4.md"
   },
   {
-    name: "La Roche-Maurice",
+    name: "Dirinon",
     chapter: "Chapitre V",
-    description: "Fred offre des cadeaux à La Roche-Maurice.",
-    coordinates: [48.4719455, -4.2035505],
+    description: "Fred offre des cadeaux à Dirinon et raconte une blague sur les abattants de toilettes.",
+    coordinates: [48.3975444, -4.2689684],
     givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_5.md"
   },
   {
-    name: "Toulouse",
+    name: "La Roche-Maurice",
     chapter: "Chapitre VI",
-    description: "Fred offre des cadeaux à Toulouse.",
-    coordinates: [43.6047, 1.4442],
+    description: "Fred offre des cadeaux à La Roche-Maurice.",
+    coordinates: [48.4719455, -4.2035505],
     givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_6.md"
   },
   {
-    name: "Signy-le-Petit",
+    name: "Toulouse",
     chapter: "Chapitre VII",
+    description: "Fred offre des cadeaux à Toulouse.",
+    coordinates: [43.6047, 1.4442],
+    givesGifts: true,
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_7.md"
+  },
+  {
+    name: "Signy-le-Petit",
+    chapter: "Chapitre VIII",
     description: "Fred rentre chez lui à Signy-le-Petit, sans s'arrêter à Lyon.",
     coordinates: [49.9037976, 4.2787584],
-    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_7.md"
+    link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_8.md"
   }
 ];

@@ -1,3 +1,4 @@
-# Chapitre VII : Retour au bercail
+# Chapitre VII : Toulouse
 
-Fred le lutin rentre ensuite chez lui à Signy-le-Petit en passant par Lyon, mais sans s'arrêter.
+Fred se rend à Toulouse.
+Il va avenue du général Barbot déposer des cadeaux par milliers chez Emilie et Simon.
