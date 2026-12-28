@@ -86,16 +86,24 @@ if (typeof L === "undefined") {
         </g>
         <g class="fred-running-view">
           <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
-          <g class="fred-run-arm fred-run-arm-back"><path d="M30 42 Q23 39 18 32 L14 35 Q19 47 29 48" fill="none" stroke="#476a4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <g class="fred-run-leg fred-run-leg-back"><path d="M33 55 Q25 61 20 68 L12 67" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="fred-run-arm fred-run-arm-back">
+            <path d="M34 43 L33 52 L40 50" fill="none" stroke="#385a40" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="40" cy="50" r="2.5" fill="#e7b68d"/>
+          </g>
+          <g class="fred-run-leg fred-run-leg-back"><path d="M34 55 L40 62 L37 68 L44 68" fill="none" stroke="#304839" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
           <path d="M29 41 Q36 38 42 43 L43 57 Q35 61 27 56 Z" fill="#567f58" stroke="#304839" stroke-width="2"/>
           <path d="M28 51 Q35 54 42 51" fill="none" stroke="#e9b65d" stroke-width="3"/>
-          <g class="fred-run-leg fred-run-leg-front"><path d="M36 56 Q43 61 47 67 L56 66" fill="none" stroke="#304839" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <g class="fred-run-arm fred-run-arm-front"><path d="M38 43 Q45 45 47 51 L43 54" fill="none" stroke="#476a4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <path d="M29 30 Q29 18 38 18 Q47 19 46 29 L51 32 L46 35 Q43 43 35 42 Q28 40 27 34Z" fill="#f3c9a0" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="41" cy="27" r="1.4" fill="#304839"/>
-          <path d="M28 24 Q21 17 14 16 Q22 14 29 18 Q33 9 43 7 Q40 18 49 22 Q39 20 29 27Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="43" cy="7" r="3" fill="#e9b65d"/>
+          <g class="fred-run-leg fred-run-leg-front"><path d="M34 55 L40 62 L37 68 L44 68" fill="none" stroke="#476a4c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <path d="M24 30 Q24 19 35 19 Q44 19 45 28 L49 31 Q50 32 47 33 L45 34 Q43 41 35 41 Q24 41 24 30Z" fill="#f3c9a0" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="30" cy="30" r="2.5" fill="#e7b68d"/>
+          <circle cx="41" cy="28" r="1.3" fill="#304839"/>
+          <g class="fred-run-arm fred-run-arm-front">
+            <path d="M34 43 L33 52 L40 50" fill="none" stroke="#476a4c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="40" cy="50" r="2.5" fill="#f3c9a0"/>
+          </g>
+          <path d="M23 24 Q23 13 32 7 Q37 3 41 4 Q36 10 40 15 Q42 18 45 21 L45 23 Q34 20 23 25Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M23 24 Q34 20 45 23" fill="none" stroke="#e9b65d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="41" cy="4" r="3" fill="#e9b65d"/>
         </g>
       </svg>
     </div>`
