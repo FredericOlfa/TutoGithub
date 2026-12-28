@@ -28,9 +28,10 @@ build and deployment source. The workflow can also be started manually from
 the Actions tab. Fred's animation respects the visitor's reduced motion
 preference and can be paused or started using the button below the map.
 The map follows Fred with a zoom adapted to each leg: short journeys are shown
-closer and Fred travels more slowly. At each stop, the zoom progressively
-adjusts for the next leg. Uncheck “Zoom adaptatif” to set the radius manually
-from 10 to 500 km; the slider is disabled while adaptive zoom is enabled.
+closer and Fred travels more slowly. When Fred leaves a stop, the zoom
+progressively adjusts for the next leg. Uncheck “Zoom adaptatif” to set the
+radius manually from 10 to 500 km; the slider is disabled while adaptive zoom
+is enabled.
 Dragging or zooming the map pauses the follow mode; use “Recentrer sur Fred”,
 change the zoom mode, or adjust the radius to resume it. Pausing Fred's
 animation does not disable map following. Zoom transitions are immediate when
