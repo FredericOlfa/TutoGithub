@@ -1,4 +1,5 @@
-# Chapitre V : La Roche Maurice
+# Chapitre V : Dirinon
 
-Fred se rend à La Roche Maurice.
-Il offre des cadeaux
+Fred se rend à Dirinon.
+Il offre des cadeaux.
+Pour faire rire tout le monde, il demande : « Pourquoi le lutin a-t-il apporté un abattant de toilettes ? Pour que chacun ait une place assise ! »
