@@ -118,12 +118,18 @@ if (typeof L === "undefined") {
     </div>`
   });
   const fred = L.marker(points[0], { icon: elf, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
+  const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
+  const segmentWeights = segments.map(distance => Math.sqrt(distance));
+  const totalWeight = segmentWeights.reduce((sum, weight) => sum + weight, 0);
+  let currentSegment = 0;
   let following = true;
   let updatingView = false;
 
   function followFred() {
     const position = fred.getLatLng();
-    const bounds = position.toBounds(Number(radius.value) * 2000);
+    const segmentRadius = Math.max(5, (segments[currentSegment] ?? Infinity) / 2000);
+    const bounds = position.toBounds(Math.min(Number(radius.value), segmentRadius) * 2000);
     const zoom = Math.min(map.getBoundsZoom(bounds), 19);
     updatingView = true;
     if (map.getZoom() !== zoom) {
@@ -164,13 +170,13 @@ if (typeof L === "undefined") {
   radius.disabled = false;
   followFred();
 
-  const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
-  const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000) / 3;
+  const travelTimes = segmentWeights.map(weight => weight > 0 ? Math.max(3000, duration * weight / totalWeight) : 0);
   const stopDuration = 2500;
   const giftDuration = 5000;
   const arrivalDuration = place => place.givesGifts ? giftDuration : stopDuration;
-  const totalDuration = duration + places.reduce((sum, place) => sum + arrivalDuration(place), 0);
+  const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
+    places.reduce((sum, place) => sum + arrivalDuration(place), 0);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches && totalDistance > 0;
   let elapsed = 0;
@@ -204,13 +210,15 @@ if (typeof L === "undefined") {
       const firstPlace = places[0];
       if (remaining < arrivalDuration(firstPlace)) {
         position = points[0];
+        currentSegment = 0;
         giving = Boolean(firstPlace.givesGifts);
         speaking = true;
         updateSpeech(firstPlace);
       } else {
         remaining -= arrivalDuration(firstPlace);
         for (let i = 0; i < segments.length; i++) {
-          const travelTime = duration * segments[i] / totalDistance;
+          currentSegment = i;
+          const travelTime = travelTimes[i];
           if (remaining < travelTime) {
             const fraction = remaining / travelTime;
             const start = map.project(points[i], 0);
@@ -224,6 +232,7 @@ if (typeof L === "undefined") {
           const place = places[i + 1];
           if (remaining < arrivalDuration(place)) {
             position = points[i + 1];
+            currentSegment = Math.min(i + 1, segments.length - 1);
             giving = Boolean(place.givesGifts);
             speaking = true;
             updateSpeech(place);
