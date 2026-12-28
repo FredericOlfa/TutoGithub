@@ -3,6 +3,7 @@
 const list = document.getElementById("stops-list");
 const toggle = document.getElementById("motion-toggle");
 const mapError = document.getElementById("map-error");
+const adaptiveZoom = document.getElementById("adaptive-zoom");
 const radius = document.getElementById("follow-radius");
 const radiusValue = document.getElementById("radius-value");
 const recenter = document.getElementById("recenter");
@@ -42,7 +43,7 @@ if (typeof L === "undefined") {
   mapError.hidden = false;
   followStatus.textContent = "Suivi indisponible";
 } else {
-  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0.25 });
+  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0 });
   map.createPane("fredPane");
   map.getPane("fredPane").style.zIndex = "651";
   L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -124,15 +125,28 @@ if (typeof L === "undefined") {
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const segmentWeights = segments.map(distance => Math.sqrt(distance));
   const totalWeight = segmentWeights.reduce((sum, weight) => sum + weight, 0);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let currentSegment = 0;
   let following = true;
   let updatingView = false;
+  let zoomTarget;
+  let zoomStart;
+  let zoomFrom;
 
-  function followFred() {
+  function followFred(time = performance.now()) {
     const position = fred.getLatLng();
     const segmentRadius = Math.max(5, (segments[currentSegment] ?? Infinity) / 2000);
-    const bounds = position.toBounds(Math.min(Number(radius.value), segmentRadius) * 2000);
-    const zoom = Math.min(map.getBoundsZoom(bounds), 19);
+    const followRadius = adaptiveZoom.checked ? segmentRadius : Number(radius.value);
+    const bounds = position.toBounds(followRadius * 2000);
+    const target = Math.min(Math.floor(map.getBoundsZoom(bounds) * 4) / 4, 19);
+    if (target !== zoomTarget) {
+      zoomTarget = target;
+      zoomFrom = map.getZoom();
+      zoomStart = time;
+    }
+    const progress = reducedMotion.matches ? 1 : Math.min(Math.max((time - zoomStart) / 1800, 0), 1);
+    const easing = progress * progress * (3 - 2 * progress);
+    const zoom = zoomFrom + (zoomTarget - zoomFrom) * easing;
     updatingView = true;
     if (map.getZoom() !== zoom) {
       map.setView(position, zoom, { animate: false });
@@ -145,6 +159,7 @@ if (typeof L === "undefined") {
 
   function resumeFollowing() {
     following = true;
+    zoomTarget = undefined;
     recenter.hidden = true;
     followStatus.textContent = "Suivi de Fred activé";
     followFred();
@@ -168,8 +183,13 @@ if (typeof L === "undefined") {
     radiusValue.value = `${radius.value} km`;
     resumeFollowing();
   });
+  adaptiveZoom.addEventListener("change", () => {
+    radius.disabled = adaptiveZoom.checked;
+    resumeFollowing();
+  });
   recenter.addEventListener("click", resumeFollowing);
-  radius.disabled = false;
+  adaptiveZoom.disabled = false;
+  radius.disabled = adaptiveZoom.checked;
   followFred();
 
   const duration = Math.max(10000, segments.length * 14000) / 3;
@@ -179,7 +199,6 @@ if (typeof L === "undefined") {
   const arrivalDuration = place => place.givesGifts ? giftDuration : stopDuration;
   const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
     places.reduce((sum, place) => sum + arrivalDuration(place), 0);
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches && totalDistance > 0;
   let elapsed = 0;
   let lastFrame;
@@ -244,11 +263,11 @@ if (typeof L === "undefined") {
         }
       }
       fred.setLatLng(position);
-      if (following) followFred();
       fred.getElement().classList.toggle("is-giving", giving);
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);
     }
+    if (following) followFred(time);
     lastFrame = time;
     requestAnimationFrame(frame);
   }
