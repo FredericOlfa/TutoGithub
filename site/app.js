@@ -51,8 +51,9 @@ if (typeof L === "undefined") {
   tiles.on("tileerror", () => { mapError.hidden = false; });
 
   const points = places.map(place => L.latLng(place.coordinates));
-  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9 }).addTo(map);
-  L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round" }).addTo(map);
+  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9, noClip: true }).addTo(map);
+  // Keep the dash pattern anchored to the route instead of restarting at the viewport edge.
+  L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round", noClip: true }).addTo(map);
   points.forEach((point, index) => {
     const marker = L.circleMarker(point, {
       radius: 8, color: "#fff9ec", weight: 3, fillColor: "#d06445", fillOpacity: 1
