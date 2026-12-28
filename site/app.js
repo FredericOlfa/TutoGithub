@@ -3,6 +3,10 @@
 const list = document.getElementById("stops-list");
 const toggle = document.getElementById("motion-toggle");
 const mapError = document.getElementById("map-error");
+const radius = document.getElementById("follow-radius");
+const radiusValue = document.getElementById("radius-value");
+const recenter = document.getElementById("recenter");
+const followStatus = document.getElementById("follow-status");
 
 const introduction = {
   chapter: "Introduction · Chapitre I",
@@ -36,8 +40,9 @@ const introduction = {
 
 if (typeof L === "undefined") {
   mapError.hidden = false;
+  followStatus.textContent = "Suivi indisponible";
 } else {
-  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false });
+  const map = L.map("map", { scrollWheelZoom: false, zoomControl: false, zoomSnap: 0.25 });
   L.control.zoom({ position: "bottomright" }).addTo(map);
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -46,19 +51,16 @@ if (typeof L === "undefined") {
   tiles.on("tileerror", () => { mapError.hidden = false; });
 
   const points = places.map(place => L.latLng(place.coordinates));
-  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9 }).addTo(map);
-  L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round" }).addTo(map);
+  L.polyline(points, { color: "#fff9ec", weight: 8, opacity: 0.9, noClip: true }).addTo(map);
+  // Keep the dash pattern anchored to the route instead of restarting at the viewport edge.
+  L.polyline(points, { color: "#d06445", weight: 4, dashArray: "2 12", lineCap: "round", noClip: true }).addTo(map);
   points.forEach((point, index) => {
     const marker = L.circleMarker(point, {
       radius: 8, color: "#fff9ec", weight: 3, fillColor: "#d06445", fillOpacity: 1
     }).addTo(map);
     marker.bindTooltip(places[index].name, { permanent: true, direction: "top", offset: [0, -9], className: "place-label" });
   });
-  if (points.length === 1) {
-    map.setView(points[0], 11);
-  } else {
-    map.fitBounds(L.latLngBounds(points), { padding: [65, 65], maxZoom: 11 });
-  }
+  map.setView(points[0], 11);
 
   const elf = L.divIcon({
     className: "fred-marker",
@@ -116,6 +118,52 @@ if (typeof L === "undefined") {
     </div>`
   });
   const fred = L.marker(points[0], { icon: elf, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  let following = true;
+  let updatingView = false;
+
+  function followFred() {
+    const position = fred.getLatLng();
+    const bounds = position.toBounds(Number(radius.value) * 2000);
+    const zoom = Math.min(map.getBoundsZoom(bounds), 19);
+    updatingView = true;
+    if (map.getZoom() !== zoom) {
+      map.setView(position, zoom, { animate: false });
+    } else {
+      const offset = map.latLngToContainerPoint(position).subtract(map.getSize().divideBy(2)).round();
+      if (offset.x !== 0 || offset.y !== 0) map.panBy(offset, { animate: false });
+    }
+    updatingView = false;
+  }
+
+  function resumeFollowing() {
+    following = true;
+    recenter.hidden = true;
+    followStatus.textContent = "Suivi de Fred activé";
+    followFred();
+  }
+
+  function suspendFollowing() {
+    if (!updatingView && following) {
+      following = false;
+      recenter.hidden = false;
+      followStatus.textContent = "Suivi suspendu";
+    }
+  }
+  map.on("dragstart zoomstart", suspendFollowing);
+  map.getContainer().addEventListener("keydown", event => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) suspendFollowing();
+  });
+  map.on("resize", () => {
+    if (following) followFred();
+  });
+  radius.addEventListener("input", () => {
+    radiusValue.value = `${radius.value} km`;
+    resumeFollowing();
+  });
+  recenter.addEventListener("click", resumeFollowing);
+  radius.disabled = false;
+  followFred();
+
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const duration = Math.max(10000, segments.length * 14000) / 3;
@@ -185,6 +233,7 @@ if (typeof L === "undefined") {
         }
       }
       fred.setLatLng(position);
+      if (following) followFred();
       fred.getElement().classList.toggle("is-giving", giving);
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);

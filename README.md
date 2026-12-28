@@ -27,3 +27,6 @@ In the repository's **Settings → Pages**, select **GitHub Actions** as the
 build and deployment source. The workflow can also be started manually from
 the Actions tab. Fred's animation respects the visitor's reduced motion
 preference and can be paused or started using the button below the map.
+The map follows Fred within an adjustable radius of 10 to 500 km. Dragging or
+zooming the map pauses the follow mode; use “Recentrer sur Fred” or adjust the
+radius to resume it. Pausing Fred's animation does not disable map following.
