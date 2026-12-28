@@ -33,7 +33,8 @@ Pour chaque changement, les contributeurs et les agents suivent ce workflow :
 1. Vérifier l'état du dépôt et préserver tout travail existant. Partir de
    `main` à jour, puis créer une branche dédiée au changement. Ne pas travailler
    directement sur `main`. Les agents travaillent toujours dans un worktree
-   dédié à cette branche, jamais directement dans le worktree principal. Pour
+   dédié à cette branche, situé sous `.worktree/` dans le dépôt, jamais directement
+   dans le worktree principal. Pour
    poursuivre une modification déjà en cours, utiliser sa branche et sa pull
    request existantes, dans leur worktree dédié.
 2. Réaliser les modifications, effectuer les vérifications adaptées, examiner
