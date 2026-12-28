@@ -98,9 +98,9 @@ if (typeof L === "undefined") {
             <circle cx="40" cy="50" r="2.5" fill="#e7b68d"/>
           </g>
           <g class="fred-run-leg fred-run-leg-back"><path d="M34 55 L40 62 L37 68 L44 68" fill="none" stroke="#304839" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <g class="fred-run-leg fred-run-leg-front"><path d="M34 55 L40 62 L37 68 L44 68" fill="none" stroke="#476a4c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
           <path d="M29 41 Q36 38 42 43 L43 57 Q35 61 27 56 Z" fill="#567f58" stroke="#304839" stroke-width="2"/>
           <path d="M28 51 Q35 54 42 51" fill="none" stroke="#e9b65d" stroke-width="3"/>
-          <g class="fred-run-leg fred-run-leg-front"><path d="M34 55 L40 62 L37 68 L44 68" fill="none" stroke="#476a4c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></g>
           <path d="M24 30 Q24 19 35 19 Q44 19 45 28 L49 31 Q50 32 47 33 L45 34 Q43 41 35 41 Q24 41 24 30Z" fill="#f3c9a0" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
           <circle cx="30" cy="30" r="2.5" fill="#e7b68d"/>
           <circle cx="41" cy="28" r="1.3" fill="#304839"/>
