@@ -42,8 +42,8 @@ const places = [
   {
     name: "Dirinon",
     chapter: "Chapitre V",
-    description: "Fred offre des cadeaux à Dirinon et raconte une blague sur les abattants de toilettes.",
-    coordinates: [48.3975444, -4.2689684],
+    description: "Fred offre des cadeaux à Traon Guilly, à Dirinon, et raconte une blague sur les abattants de toilettes.",
+    coordinates: [48.4336455, -4.2782357],
     givesGifts: true,
     link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_5.md"
   },
