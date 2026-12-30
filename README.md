@@ -18,7 +18,8 @@ with its name, chapter, description, `[latitude, longitude]` coordinates and
 link to the chapter. The map, dotted route and chapter cards use this list in
 order. The route is a straight line between stops, not a road itinerary.
 Set `givesGifts: true` on a stop where Fred gives gifts: he will pause there
-and gifts will appear around him.
+and gifts will appear around him. Set `joke` to the corresponding chapter's
+joke to show it in a second speech bubble after Fred's arrival message.
 
 The GitHub Actions workflow deploys `site/` to GitHub Pages after changes are
 merged into `main`. The public site is available at
