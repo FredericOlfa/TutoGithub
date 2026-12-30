@@ -46,5 +46,5 @@ animation does not disable map following. Zoom transitions are immediate when
 the visitor prefers reduced motion.
 Visitors can also grab Fred on the map: he panics while being dragged, then
 flies magically to the nearest stop when dropped (instantly when reduced
-motion is preferred). His journey resumes if it was playing before he was
-grabbed.
+motion is preferred). The map recentres on him and follow mode resumes, even if
+it was paused. His journey resumes if it was playing before he was grabbed.
