@@ -12,6 +12,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="places.js"></script>
   <script defer src="app.js"></script>
+  <script data-goatcounter="https://fredthx.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <div class="page">
@@ -20,7 +21,10 @@
         <span class="brand-mark" aria-hidden="true">✳</span>
         <span>LES ESCAPADES <small>DE FRED</small></span>
       </a>
-      <a class="top-link" href="https://github.com/FredericOlfa/TutoGithub">Le livre sur GitHub <span aria-hidden="true">↗</span></a>
+      <div class="top-actions">
+        <span class="visitor-count">Visites du site : <span id="visitor-count" role="status" aria-live="polite">Chargement…</span></span>
+        <a class="top-link" href="https://github.com/FredericOlfa/TutoGithub">Le livre sur GitHub <span aria-hidden="true">↗</span></a>
+      </div>
     </header>
 
     <main id="accueil">
@@ -70,7 +74,37 @@
         <p class="next-stop"><span>✳</span> Et la suite ? Elle reste à écrire...</p>
       </section>
     </main>
-    <footer><span>LES ESCAPADES DE FRED</span><span>Une histoire de lutin, de villages et de petits pas. <b>♥</b></span></footer>
+    <footer>
+      <span>LES ESCAPADES DE FRED</span>
+      <span>Une histoire de lutin, de villages et de petits pas. <b>♥</b></span>
+    </footer>
   </div>
+  <script>
+    const visitorCount = document.querySelector("#visitor-count");
+
+    fetch("https://fredthx.goatcounter.com/counter/TOTAL.json")
+      .then((response) => {
+        if (response.status === 403) {
+          visitorCount.textContent = "à activer dans GoatCounter";
+          return null;
+        }
+        if (!response.ok) {
+          throw new Error(`GoatCounter returned HTTP ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data) {
+          if (typeof data.count !== "string") {
+            throw new Error("GoatCounter returned an invalid visitor count");
+          }
+          visitorCount.textContent = data.count;
+        }
+      })
+      .catch((error) => {
+        visitorCount.textContent = "indisponible";
+        console.error("Could not load the GoatCounter visitor count.", error);
+      });
+  </script>
 </body>
 </html>

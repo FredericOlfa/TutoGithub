@@ -32,6 +32,9 @@ In the repository's **Settings → Pages**, select **GitHub Actions** as the
 build and deployment source. The workflow can also be started manually from
 the Actions tab. Fred's animation respects the visitor's reduced motion
 preference and can be paused or started using the button below the map.
+The site uses GoatCounter to record page views and display the total visitor
+count. In the GoatCounter site settings, enable **Allow adding visitor counts
+on your website** for the public counter to load.
 The map follows Fred with a zoom adapted to each leg: short journeys are shown
 closer and Fred travels more slowly. When Fred leaves a stop, the zoom
 progressively adjusts for the next leg. Uncheck “Zoom adaptatif” to set the
