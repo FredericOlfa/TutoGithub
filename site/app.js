@@ -237,6 +237,7 @@ if (typeof L === "undefined") {
   function updateSpeech(place, joking = false) {
     const message = joking ? place.joke : `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
     if (speech.textContent !== message) speech.textContent = message;
+    speech.classList.toggle("is-joke", joking);
   }
 
   function speakAtStop(place, time) {
