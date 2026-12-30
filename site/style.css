@@ -107,6 +107,7 @@ h1 em { color: var(--orange); font-weight: 400; }
 footer { display: flex; justify-content: space-between; gap: 20px; padding: 23px 0 30px; border-top: 1px solid #dfe4d9; color: #9aa89a; font-size: 10px; }
 footer > span:first-child { color: #6e8371; font-weight: 700; letter-spacing: .12em; }
 footer b { color: var(--orange); }
+.visitor-count { text-align: right; }
 @media (max-width: 640px) {
   .page { padding: 0 5%; }
   .topbar { height: 75px; }
