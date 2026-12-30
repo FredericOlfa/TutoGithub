@@ -326,6 +326,16 @@ if (typeof L === "undefined") {
   let lastFrame;
   const speech = fred.getElement().querySelector(".fred-speech");
 
+  function updateSoundState() {
+    const classes = fred.getElement().classList;
+    const state = classes.contains("is-panicked") ? "panic"
+      : classes.contains("is-flying") ? "flying"
+      : classes.contains("is-paused") ? "paused"
+      : classes.contains("is-running") ? "running"
+      : classes.contains("is-giving") ? "giving" : "resting";
+    fredSounds.setState(state);
+  }
+
   function updateSpeech(place, joking = false) {
     const message = joking ? place.joke : `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
     if (speech.textContent !== message) speech.textContent = message;
@@ -349,6 +359,7 @@ if (typeof L === "undefined") {
     toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Reprendre le voyage';
     toggle.disabled = totalDistance === 0 || Boolean(flight);
     fred.getElement().classList.toggle("is-paused", !playing && !dragging && !flight);
+    updateSoundState();
   }
 
   function addSparkle(position) {
@@ -497,6 +508,7 @@ if (typeof L === "undefined") {
       fred.getElement().classList.toggle("is-giving", giving);
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);
+      updateSoundState();
     }
     // Following Fred while he is held would pull him away from the pointer; fly() handles flights.
     if (following && !dragging && !flight) followFred(time);

@@ -49,3 +49,9 @@ him near an edge scrolls the map), then
 flies magically to the nearest stop when dropped (instantly when reduced
 motion is preferred). The map recentres on him and follow mode resumes, even if
 it was paused. His journey resumes if it was playing before he was grabbed.
+
+The site plays a quiet rendition of “Jingle Bells” and sound effects for Fred's
+changes of state by default. If the browser blocks autoplay, sounds start after
+the first click or keyboard interaction. Use the button below the map to turn
+both music and effects off or back on.
+The panic sounds repeat while Fred is being held and stop when he is released.
