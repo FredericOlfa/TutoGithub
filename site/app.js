@@ -122,6 +122,9 @@ if (typeof L === "undefined") {
     iconSize: [68, 82],
     iconAnchor: [34, 76],
     html: `<div class="fred-speech" role="status" aria-live="polite"></div>
+    <div class="fred-magic" aria-hidden="true">
+      <span>✦</span><span>★</span><span>✧</span><span>✦</span><span>★</span><span>✧</span>
+    </div>
     <div class="fred-gifts" aria-hidden="true">
       <span>🎁</span><span>🎁</span><span>🎁</span>
     </div>
@@ -247,16 +250,26 @@ if (typeof L === "undefined") {
     followFred();
   }
 
+  function stopZoomTransition() {
+    if (!zooming) return;
+    updatingView = true;
+    map.fire("zoom");
+    map._moveEnd(true);
+    updatingView = false;
+    zooming = false;
+  }
+
+  // Camera moves made by the code must not suspend the follow mode.
+  function moveCamera(move) {
+    updatingView = true;
+    move();
+    updatingView = false;
+  }
+
   function suspendFollowing() {
     if (!updatingView && following) {
       following = false;
-      if (zooming) {
-        updatingView = true;
-        map.fire("zoom");
-        map._moveEnd(true);
-        updatingView = false;
-        zooming = false;
-      }
+      stopZoomTransition();
       recenter.hidden = false;
       followStatus.textContent = "Suivi suspendu";
     }
@@ -299,6 +312,10 @@ if (typeof L === "undefined") {
   let playing = !reducedMotion.matches && totalDistance > 0;
   let dragging = false;
   let resumeAfterDrag = false;
+  const flightDuration = 1800;
+  let flight;
+  let landingTimer;
+  let cameraReturn = 0;
   let elapsed = 0;
   let lastFrame;
   const speech = fred.getElement().querySelector(".fred-speech");
@@ -324,16 +341,73 @@ if (typeof L === "undefined") {
   function updateButton() {
     toggle.setAttribute("aria-pressed", String(playing));
     toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Reprendre le voyage';
-    fred.getElement().classList.toggle("is-paused", !playing && !dragging);
+    toggle.disabled = totalDistance === 0 || Boolean(flight);
+    fred.getElement().classList.toggle("is-paused", !playing && !dragging && !flight);
+  }
+
+  function addSparkle(position) {
+    const spread = () => Math.random() * 36 - 18;
+    const sparkle = L.marker(position, {
+      icon: L.divIcon({ className: "fred-trail", iconSize: [28, 28], iconAnchor: [14 + spread(), 50 + spread()], html: "<span>✦</span>" }),
+      interactive: false,
+      keyboard: false,
+      pane: "fredPane"
+    }).addTo(map);
+    sparkle.getElement().style.setProperty("--drift", `${spread() * 2}px`);
+    setTimeout(() => sparkle.remove(), 1600);
+  }
+
+  function land(index) {
+    const place = places[index];
+    flight = undefined;
+    fred.setLatLng(points[index]);
+    elapsed = arrivalOffsets[index];
+    lastFrame = undefined;
+    playing = resumeAfterDrag;
+
+    const element = fred.getElement();
+    element.classList.remove("is-flying");
+    element.classList.toggle("is-giving", Boolean(place.givesGifts));
+    element.classList.toggle("is-speaking", speakAtStop(place, 0));
+    if (!reducedMotion.matches) {
+      element.classList.add("is-landed");
+      landingTimer = setTimeout(() => element.classList.remove("is-landed"), 900);
+      if (following) {
+        // Glide back to Fred before the follow mode takes over again.
+        moveCamera(() => map.stop().panTo(points[index], { duration: .6 }));
+        cameraReturn = performance.now() + 700;
+        zoomTarget = undefined;
+      }
+    }
+    updateButton();
+  }
+
+  function fly(time) {
+    flight.start ??= time;
+    const progress = Math.min((time - flight.start) / flightDuration, 1);
+    const easing = progress * progress * (3 - 2 * progress);
+    const position = map.unproject(flight.from.add(flight.to.subtract(flight.from).multiplyBy(easing)), 0);
+    fred.setLatLng(position);
+    if (time - flight.lastSparkle > 40) {
+      addSparkle(position);
+      flight.lastSparkle = time;
+    }
+    if (progress === 1) land(flight.index);
   }
 
   fred.on("dragstart", () => {
+    // Catching Fred in mid-air keeps the play state he had before the first grab.
+    if (!flight) resumeAfterDrag = playing;
+    flight = undefined;
     dragging = true;
-    resumeAfterDrag = playing;
     playing = false;
     lastFrame = undefined;
+    clearTimeout(landingTimer);
+    stopZoomTransition();
+    moveCamera(() => map.stop());
+    cameraReturn = 0;
     const element = fred.getElement();
-    element.classList.remove("is-running", "is-giving");
+    element.classList.remove("is-running", "is-giving", "is-flying", "is-landed");
     element.classList.add("is-panicked", "is-speaking");
     speech.textContent = "Au secours ! Où vais-je atterrir ?";
     speech.classList.remove("is-joke");
@@ -352,23 +426,32 @@ if (typeof L === "undefined") {
       }
     });
 
-    const place = places[nearestIndex];
-    fred.setLatLng(points[nearestIndex]);
     currentSegment = Math.min(nearestIndex, Math.max(0, segments.length - 1));
-    elapsed = arrivalOffsets[nearestIndex];
-    lastFrame = undefined;
     dragging = false;
-    playing = resumeAfterDrag;
-    resumeAfterDrag = false;
-
     const element = fred.getElement();
-    element.classList.remove("is-panicked", "is-running");
-    element.classList.toggle("is-giving", Boolean(place.givesGifts));
-    element.classList.toggle("is-speaking", speakAtStop(place, 0));
+    element.classList.remove("is-panicked");
+    if (reducedMotion.matches) {
+      land(nearestIndex);
+      return;
+    }
+    flight = {
+      index: nearestIndex,
+      from: map.project(droppedPosition, 0),
+      to: map.project(points[nearestIndex], 0),
+      lastSparkle: 0
+    };
+    // The view stays still during the flight, so only move it if the stop is out of sight.
+    if (following && !map.getBounds().pad(-.1).contains(points[nearestIndex])) {
+      moveCamera(() => map.flyToBounds(L.latLngBounds(droppedPosition, points[nearestIndex]),
+        { padding: [90, 90], maxZoom: map.getZoom(), duration: .6 }));
+    }
+    element.classList.add("is-flying");
+    speech.textContent = "Abracadabra !";
     updateButton();
   });
 
   function frame(time) {
+    if (flight) fly(time);
     if (playing) {
       if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % totalDuration;
       let remaining = elapsed;
@@ -412,7 +495,8 @@ if (typeof L === "undefined") {
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);
     }
-    if (following) followFred(time);
+    // Following Fred while he is held or flying would hide his movement.
+    if (following && !dragging && !flight && time >= cameraReturn) followFred(time);
     lastFrame = time;
     requestAnimationFrame(frame);
   }
