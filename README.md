@@ -20,7 +20,7 @@ order. The route is a straight line between stops, not a road itinerary.
 “Lire le chapitre” unfolds the card and displays the chapter without leaving
 the site. The text is fetched from the Markdown file on GitHub (the branch named
 in the link, `main`), so local previews show the published chapters. Only a
-heading and plain paragraphs are rendered.
+heading, paragraphs and `*italics*` are rendered.
 Set `givesGifts: true` on a stop where Fred gives gifts: he will pause there
 and gifts will appear around him.
 

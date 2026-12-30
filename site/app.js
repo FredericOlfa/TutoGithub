@@ -23,11 +23,17 @@ async function loadChapter(link, container) {
     .replace("/blob/", "/");
   const response = await fetch(url);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  // Chapters only use a heading and plain paragraphs.
+  // Chapters only use a heading, plain paragraphs and *italics*.
   const blocks = (await response.text()).trim().split(/\r?\n\s*\n|^(#.*)$/m);
   container.replaceChildren(...blocks.filter(block => block?.trim()).map(block => {
     const element = document.createElement(block.startsWith("#") ? "h4" : "p");
-    element.textContent = block.replace(/^#+\s*/, "").trim();
+    // Splitting on a captured group puts the italic text at odd indexes.
+    element.append(...block.replace(/^#+\s*/, "").trim().split(/\*([^*]+)\*/).map((text, index) => {
+      if (index % 2 === 0) return text;
+      const emphasis = document.createElement("em");
+      emphasis.textContent = text;
+      return emphasis;
+    }));
     return element;
   }));
 }
