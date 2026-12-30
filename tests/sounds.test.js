@@ -25,10 +25,13 @@ function setup({ unsupported = false } = {}) {
       this.currentTime = 0;
       this.destination = {};
       this.oscillators = [];
+      this.gains = [];
       contexts.push(this);
     }
     createGain() {
-      return { gain: audioParameter(), connect: target => target };
+      const gain = { gain: audioParameter(), connect: target => target };
+      this.gains.push(gain);
+      return gain;
     }
     createOscillator() {
       const oscillator = {
@@ -47,7 +50,7 @@ function setup({ unsupported = false } = {}) {
     document: { getElementById: id => id === "sound-toggle" ? button : status },
     window: unsupported ? {} : { AudioContext },
     console: { error() {} },
-    setTimeout: callback => { const id = ++nextTimer; timers.set(id, callback); return id; },
+    setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; },
     clearTimeout: id => timers.delete(id)
   };
   vm.createContext(sandbox);
@@ -86,6 +89,50 @@ test("sound requires activation and reacts once per state transition", async () 
   await button.click();
   assert.equal(contexts.length, 2);
   assert.equal(timers.size, 1);
+});
+
+test("the quieter background music plays the opening of Jingle Bells", async () => {
+  const { button, contexts, timers } = setup();
+  await button.click();
+  const audio = contexts[0];
+  const notes = [audio.oscillators[0].frequency.value];
+  const delays = [];
+  for (let i = 0; i < 9; i++) {
+    const [id, timer] = timers.entries().next().value;
+    timers.delete(id);
+    delays.push(timer.delay);
+    timer.callback();
+    notes.push(audio.oscillators.at(-2).frequency.value);
+  }
+  const frequency = note => 440 * 2 ** ((note - 69) / 12);
+  assert.deepEqual(notes, [76, 76, 76, 76, 76, 76, 76, 79, 72, 74].map(frequency));
+  assert.deepEqual(delays.slice(0, 4), [360, 360, 720, 360]);
+  assert.ok(audio.gains[1].gain.value <= 0.065);
+});
+
+test("panic sounds repeat only while Fred is panicking and sound is enabled", async () => {
+  const { button, contexts, timers, sounds } = setup();
+  sounds.setState("panic");
+  await button.click();
+  const audio = contexts[0];
+  assert.equal(audio.oscillators.length, 9);
+  const [id, loop] = [...timers.entries()].find(([, timer]) => timer.delay === 1800);
+  timers.delete(id);
+  loop.callback();
+  assert.equal(audio.oscillators.length, 16);
+
+  sounds.setState("flying");
+  assert.equal(audio.gains[3].gain.value, 0);
+  assert.equal([...timers.values()].some(timer => timer.delay === 1800), false);
+  sounds.setState("panic");
+  assert.equal([...timers.values()].some(timer => timer.delay === 1800), true);
+  await button.click();
+  assert.equal(timers.size, 0);
+
+  await button.click();
+  assert.equal([...timers.values()].some(timer => timer.delay === 1800), true);
+  await button.click();
+  assert.equal(timers.size, 0);
 });
 
 test("an unsupported browser reports the error without enabling sound", async () => {

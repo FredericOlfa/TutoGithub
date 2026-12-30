@@ -4,22 +4,30 @@ const fredSounds = (() => {
   const button = document.getElementById("sound-toggle");
   const status = document.getElementById("sound-status");
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  // An original, looping little waltz, expressed as MIDI notes and beat lengths.
+  // Jingle Bells, expressed as MIDI notes and beat lengths.
   const melody = [
-    [72, 1], [76, 1], [79, 1], [76, 1], [74, 1], [72, 1],
-    [69, 1], [72, 1], [76, 1], [74, 2], [71, 1],
-    [72, 1], [76, 1], [79, 1], [81, 1], [79, 1], [76, 1],
-    [74, 1], [71, 1], [74, 1], [72, 3]
+    [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2],
+    [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
+    [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1],
+    [76, 1], [76, 1], [76, 0.5], [76, 0.5], [76, 1],
+    [74, 1], [74, 1], [76, 1], [74, 2], [79, 2],
+    [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2],
+    [76, 1], [79, 1], [72, 1.5], [74, 0.5], [76, 4],
+    [77, 1], [77, 1], [77, 1.5], [77, 0.5], [77, 1],
+    [76, 1], [76, 1], [76, 0.5], [76, 0.5], [79, 1],
+    [79, 1], [77, 1], [74, 1], [72, 4]
   ];
   let context;
   let master;
   let enabled = false;
   let busy = false;
   let timer;
+  let panicTimer;
+  let panicGain;
   let noteIndex = 0;
   let state;
 
-  function bell(frequency, time, volume, duration = 1.2) {
+  function bell(frequency, time, volume, duration = 1.2, output = master) {
     [1, 2.76].forEach((partial, index) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
@@ -27,7 +35,7 @@ const fredSounds = (() => {
       oscillator.frequency.setValueAtTime(frequency * partial, time);
       gain.gain.setValueAtTime(volume * (index ? 0.18 : 1), time);
       gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-      oscillator.connect(gain).connect(master);
+      oscillator.connect(gain).connect(output);
       oscillator.start(time);
       oscillator.stop(time + duration);
     });
@@ -36,12 +44,12 @@ const fredSounds = (() => {
   function playMusic() {
     if (!enabled) return;
     const [note, beats] = melody[noteIndex];
-    bell(440 * 2 ** ((note - 69) / 12), context.currentTime, 0.13, 0.8);
+    bell(440 * 2 ** ((note - 69) / 12), context.currentTime, 0.035, 0.8);
     noteIndex = (noteIndex + 1) % melody.length;
     timer = setTimeout(playMusic, beats * 360);
   }
 
-  function squeak(time) {
+  function squeak(time, output) {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = "triangle";
@@ -51,21 +59,42 @@ const fredSounds = (() => {
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(0.14, time + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
-    oscillator.connect(gain).connect(master);
+    oscillator.connect(gain).connect(output);
     oscillator.start(time);
     oscillator.stop(time + 0.22);
+  }
+
+  function playPanic() {
+    const time = context.currentTime;
+    bell(165, time, 0.3, 1.5, panicGain);
+    bell(123, time + 0.2, 0.25, 1.5, panicGain);
+    [0.12, 0.42, 0.72].forEach(offset => squeak(time + offset, panicGain));
+    panicTimer = setTimeout(playPanic, 1800);
+  }
+
+  function startPanic() {
+    panicGain = context.createGain();
+    panicGain.connect(master);
+    playPanic();
+  }
+
+  function stopPanic() {
+    clearTimeout(panicTimer);
+    if (panicGain) {
+      panicGain.gain.setValueAtTime(0, context.currentTime);
+      panicGain = undefined;
+    }
   }
 
   function setState(next) {
     if (state === next) return;
     state = next;
     if (!enabled) return;
-    const time = context.currentTime;
+    stopPanic();
     if (next === "panic") {
-      bell(165, time, 0.3, 1.5);
-      bell(123, time + 0.2, 0.25, 1.5);
-      [0.12, 0.42, 0.72].forEach(offset => squeak(time + offset));
+      startPanic();
     } else {
+      const time = context.currentTime;
       bell(880, time, 0.18, 0.7);
       bell(1175, time + 0.12, 0.12, 0.7);
     }
@@ -78,6 +107,7 @@ const fredSounds = (() => {
       if (enabled) {
         enabled = false;
         clearTimeout(timer);
+        stopPanic();
         master.gain.setValueAtTime(0, context.currentTime);
         button.textContent = "♫ Activer les sons";
         button.setAttribute("aria-pressed", "false");
@@ -98,6 +128,7 @@ const fredSounds = (() => {
         button.textContent = "♫ Couper les sons";
         button.setAttribute("aria-pressed", "true");
         playMusic();
+        if (state === "panic") startPanic();
       }
       status.hidden = true;
     } catch (error) {
