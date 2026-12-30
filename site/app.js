@@ -16,12 +16,12 @@ const introduction = {
   link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_1.md"
 };
 
-// Fetch the Markdown source so chapter text is not duplicated in the site.
+// Read the chapters shipped with the site so chapter text is not duplicated.
 async function loadChapter(link, container) {
-  const url = link
-    .replace("https://github.com/", "https://raw.githubusercontent.com/")
-    .replace("/blob/", "/");
-  const response = await fetch(url);
+  const file = link.split("/").pop();
+  // The deployment copies book/ into the site; local previews use the sibling folder.
+  let response = await fetch(`book/${file}`, { cache: "no-cache" });
+  if (response.status === 404) response = await fetch(`../book/${file}`, { cache: "no-cache" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   // Chapters only use a heading, plain paragraphs and *italics*.
   const blocks = (await response.text()).trim().split(/\r?\n\s*\n|^(#.*)$/m);
