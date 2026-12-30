@@ -97,7 +97,11 @@ h1 em { color: var(--orange); font-weight: 400; }
 .stop-chapter { margin-bottom: 6px; color: var(--orange); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .stop h3 { margin-bottom: 7px; font-size: 23px; }
 .stop-description { margin-bottom: 13px; color: #8c9a8d; font-size: 12px; line-height: 1.5; }
-.stop a { color: #68836c; font-size: 11px; font-weight: 700; text-decoration-color: #cbd9c9; text-underline-offset: 3px; }
+.stops-list:has(.is-open) { align-items: start; }
+.stop-toggle { border: 0; padding: 0; background: none; color: #68836c; font-size: 11px; font-weight: 700; text-decoration: underline #cbd9c9; text-underline-offset: 3px; cursor: pointer; }
+.stop-detail { margin-top: 15px; padding-top: 15px; border-top: 1px solid #e6ebe2; font-size: 13px; line-height: 1.6; }
+.stop-detail h4 { margin: 0 0 10px; font-family: "DM Serif Display", Georgia, serif; font-size: 17px; font-weight: 400; }
+.stop-detail p:last-child { margin-bottom: 0; }
 .next-stop { margin: 23px 0 0; text-align: center; color: #9baa9a; font-family: "DM Serif Display", Georgia, serif; font-style: italic; font-size: 14px; }
 .next-stop span { color: var(--orange); }
 footer { display: flex; justify-content: space-between; gap: 20px; padding: 23px 0 30px; border-top: 1px solid #dfe4d9; color: #9aa89a; font-size: 10px; }
