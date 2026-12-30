@@ -16,6 +16,22 @@ const introduction = {
   link: "https://github.com/FredericOlfa/TutoGithub/blob/main/book/CHAPTER_1.md"
 };
 
+// Fetch the Markdown source so chapter text is not duplicated in the site.
+async function loadChapter(link, container) {
+  const url = link
+    .replace("https://github.com/", "https://raw.githubusercontent.com/")
+    .replace("/blob/", "/");
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  // Chapters only use a heading and plain paragraphs.
+  const blocks = (await response.text()).trim().split(/\r?\n\s*\n|^(#.*)$/m);
+  container.replaceChildren(...blocks.filter(block => block?.trim()).map(block => {
+    const element = document.createElement(block.startsWith("#") ? "h4" : "p");
+    element.textContent = block.replace(/^#+\s*/, "").trim();
+    return element;
+  }));
+}
+
 [introduction, ...places].forEach((place, index) => {
   const item = document.createElement("li");
   item.className = "stop";
@@ -31,10 +47,36 @@ const introduction = {
   const description = document.createElement("p");
   description.className = "stop-description";
   description.textContent = place.description;
-  const link = document.createElement("a");
-  link.href = place.link;
-  link.textContent = "Lire le chapitre ↗";
-  content.append(chapter, title, description, link);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "stop-toggle";
+  button.textContent = "Lire le chapitre ↓";
+  const detail = document.createElement("div");
+  detail.id = `stop-detail-${index}`;
+  detail.className = "stop-detail";
+  detail.setAttribute("aria-live", "polite");
+  detail.hidden = true;
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", detail.id);
+  let loaded = false;
+  button.addEventListener("click", async () => {
+    const open = detail.hidden;
+    detail.hidden = !open;
+    item.classList.toggle("is-open", open);
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "Fermer le chapitre ↑" : "Lire le chapitre ↓";
+    if (!open || loaded) return;
+    loaded = true;
+    detail.textContent = "Chargement du chapitre…";
+    try {
+      await loadChapter(place.link, detail);
+    } catch (error) {
+      console.error(error);
+      loaded = false;
+      detail.textContent = "Le chapitre n’a pas pu être chargé. Fermez la carte puis réessayez.";
+    }
+  });
+  content.append(chapter, title, description, button, detail);
   item.append(number, content);
   list.append(item);
 });

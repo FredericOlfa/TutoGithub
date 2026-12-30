@@ -17,6 +17,10 @@ When a chapter adds a destination, add an entry in story order to `site/places.j
 with its name, chapter, description, `[latitude, longitude]` coordinates and
 link to the chapter. The map, dotted route and chapter cards use this list in
 order. The route is a straight line between stops, not a road itinerary.
+“Lire le chapitre” unfolds the card and displays the chapter without leaving
+the site. The text is fetched from the Markdown file on GitHub (the branch named
+in the link, `main`), so local previews show the published chapters. Only a
+heading and plain paragraphs are rendered.
 Set `givesGifts: true` on a stop where Fred gives gifts: he will pause there
 and gifts will appear around him.
 
