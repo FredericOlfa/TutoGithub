@@ -148,11 +148,11 @@ if (typeof L === "undefined") {
           <path d="M20 25 Q20 13 30 7 Q36 3 41 4 Q36 10 40 15 Q43 19 47 23 L47 25 Q34 21 20 26Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
           <path d="M20 25 Q34 21 47 25" fill="none" stroke="#e9b65d" stroke-width="3" stroke-linecap="round"/>
           <circle cx="41" cy="4" r="3" fill="#e9b65d"/>
-          <g class="fred-sweat">
-            <path class="fred-sweat-drop" d="M15 25 C13 28 12 30 15 32 C18 30 17 28 15 25Z" fill="#79b9d1" stroke="#487c91" stroke-width="1"/>
-            <path class="fred-sweat-drop" d="M53 25 C51 28 50 30 53 32 C56 30 55 28 53 25Z" fill="#79b9d1" stroke="#487c91" stroke-width="1"/>
-            <path class="fred-sweat-drop" d="M17 39 C15 42 14 44 17 46 C20 44 19 42 17 39Z" fill="#79b9d1" stroke="#487c91" stroke-width="1"/>
-            <path class="fred-sweat-drop" d="M51 39 C49 42 48 44 51 46 C54 44 53 42 51 39Z" fill="#79b9d1" stroke="#487c91" stroke-width="1"/>
+          <g class="fred-sweat" fill="#79b9d1" stroke="#487c91" stroke-width="1">
+            <!-- Each drop is rotated around the head so it flies away along its own ray. -->
+            ${[[-55, 0], [55, .35], [-90, .47], [90, .12], [-125, .23], [125, .58]].map(([angle, delay]) =>
+              `<g transform="translate(34 31) rotate(${angle})"><path class="fred-sweat-drop" style="animation-delay: -${delay}s" d="M0 -16 C-2 -20 -6 -27 0 -27 C6 -27 2 -20 0 -16Z"/></g>`
+            ).join("")}
           </g>
         </g>
         <g class="fred-running-view">

@@ -48,10 +48,7 @@ h1 em { color: var(--orange); font-weight: 400; }
 .fred-mouth-panic, .fred-sweat-drop { display: none; }
 .is-panicked .fred-mouth-normal { display: none; }
 .is-panicked .fred-mouth-panic, .is-panicked .fred-sweat-drop { display: block; }
-.is-panicked .fred-sweat-drop { animation: sweat-fall .65s linear infinite; }
-.is-panicked .fred-sweat-drop:nth-child(2) { animation-delay: .3s; }
-.is-panicked .fred-sweat-drop:nth-child(3) { animation-delay: .15s; }
-.is-panicked .fred-sweat-drop:nth-child(4) { animation-delay: .45s; }
+.is-panicked .fred-sweat-drop { animation: sweat-burst .7s ease-out infinite; }
 .fred-speech { display: none; position: absolute; bottom: 78px; left: 34px; width: max-content; max-width: 220px; padding: 8px 11px; transform: translateX(-50%); border-radius: 9px; background: #fffefa; box-shadow: 0 3px 12px #2a473333; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.4; text-align: center; pointer-events: none; }
 .fred-speech.is-joke { background: #fde4eb; }
 .fred-speech::after { position: absolute; bottom: -5px; left: calc(50% - 5px); width: 10px; height: 10px; transform: rotate(45deg); background: inherit; content: ""; }
@@ -79,7 +76,7 @@ h1 em { color: var(--orange); font-weight: 400; }
 .is-paused .fred-run-leg, .is-paused .fred-run-arm { animation-play-state: paused; }
 .is-running .fred-dance { animation: none; }
 @keyframes gift { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(calc(-50% + var(--gift-x)), calc(-50% + var(--gift-y))) scale(1); } }
-@keyframes sweat-fall { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(12px); } }
+@keyframes sweat-burst { from { opacity: 1; transform: translateY(0); } 60% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
 @keyframes dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-5px) rotate(8deg); } }
 @keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
 @keyframes panic { from { transform: rotate(-65deg); } to { transform: rotate(65deg); } }
