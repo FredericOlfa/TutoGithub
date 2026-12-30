@@ -308,7 +308,7 @@ if (typeof L === "undefined") {
   const speechPause = 300;
   const jokeDuration = 10000;
   const greetingDuration = place => place.givesGifts ? giftDuration : stopDuration;
-  const arrivalDuration = place => greetingDuration(place) + (place.joke ? speechPause + jokeDuration : 0);
+  const arrivalDuration = place => greetingDuration(place) + (place.jokes?.length ? speechPause + jokeDuration : 0);
   const arrivalOffsets = [];
   let totalDuration = 0;
   places.forEach((place, index) => {
@@ -324,6 +324,8 @@ if (typeof L === "undefined") {
   let landingTimer;
   let elapsed = 0;
   let lastFrame;
+  let jokePlace;
+  let selectedJoke;
   const speech = fred.getElement().querySelector(".fred-speech");
 
   function updateSoundState() {
@@ -337,14 +339,19 @@ if (typeof L === "undefined") {
   }
 
   function updateSpeech(place, joking = false) {
-    const message = joking ? place.joke : `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
+    const message = joking ? selectedJoke : `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
     if (speech.textContent !== message) speech.textContent = message;
     speech.classList.toggle("is-joke", joking);
   }
 
   function speakAtStop(place, time) {
     const greeting = time < greetingDuration(place);
-    const joking = !greeting && time >= greetingDuration(place) + speechPause;
+    const joking = place.jokes?.length && !greeting && time >= greetingDuration(place) + speechPause;
+    if (greeting) jokePlace = undefined;
+    if (joking && jokePlace !== place) {
+      jokePlace = place;
+      selectedJoke = place.jokes[Math.floor(Math.random() * place.jokes.length)];
+    }
     if (greeting || joking) updateSpeech(place, joking);
     return greeting || joking;
   }
@@ -467,7 +474,11 @@ if (typeof L === "undefined") {
   function frame(time) {
     if (flight) fly(time);
     if (playing) {
-      if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % totalDuration;
+      if (lastFrame !== undefined) {
+        const nextElapsed = elapsed + time - lastFrame;
+        if (nextElapsed >= totalDuration) jokePlace = undefined;
+        elapsed = nextElapsed % totalDuration;
+      }
       let remaining = elapsed;
       let position = points[points.length - 1];
       let giving = false;
@@ -483,6 +494,7 @@ if (typeof L === "undefined") {
         for (let i = 0; i < segments.length; i++) {
           const travelTime = travelTimes[i];
           if (remaining < travelTime) {
+            jokePlace = undefined;
             currentSegment = i;
             const fraction = remaining / travelTime;
             const start = map.project(points[i], 0);
