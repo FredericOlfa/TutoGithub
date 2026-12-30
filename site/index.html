@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="places.js"></script>
+  <script defer src="sounds.js"></script>
   <script defer src="app.js"></script>
   <script data-goatcounter="https://fredthx.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -54,8 +55,12 @@
 
         <div class="journey-footer">
           <div class="legend"><span class="legend-line"></span> LE CHEMIN DE FRED <span class="legend-separator"></span> <span class="legend-dot"></span> UNE ÉTAPE</div>
-          <button id="motion-toggle" type="button" aria-pressed="true" disabled><span aria-hidden="true">Ⅱ</span> Mettre en pause</button>
+          <div class="journey-actions">
+            <button id="sound-toggle" type="button" aria-pressed="false">♫ Activer les sons</button>
+            <button id="motion-toggle" type="button" aria-pressed="true" disabled><span aria-hidden="true">Ⅱ</span> Mettre en pause</button>
+          </div>
         </div>
+        <p id="sound-status" class="sound-status" role="status" hidden></p>
         <div class="map-controls">
           <label for="adaptive-zoom"><input id="adaptive-zoom" type="checkbox" checked disabled> Zoom adaptatif</label>
           <label for="follow-radius">Rayon autour de Fred : <output id="radius-value" for="follow-radius">100 km</output></label>

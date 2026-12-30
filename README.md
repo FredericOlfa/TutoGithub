@@ -49,3 +49,7 @@ him near an edge scrolls the map), then
 flies magically to the nearest stop when dropped (instantly when reduced
 motion is preferred). The map recentres on him and follow mode resumes, even if
 it was paused. His journey resumes if it was playing before he was grabbed.
+
+Use “Activer les sons” below the map to start an original festive tune and
+sound effects for Fred's changes of state. Sound starts only after a click or
+keyboard activation; the same button turns both music and effects off.

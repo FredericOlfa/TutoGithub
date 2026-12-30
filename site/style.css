@@ -105,9 +105,11 @@ h1 em { color: var(--orange); font-weight: 400; }
 .legend-line { width: 32px; border-top: 3px dotted var(--orange); }
 .legend-separator { height: 15px; margin: 0 5px; border-left: 1px solid #e3e9de; }
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
-#motion-toggle { border: 1px solid #dae5d8; border-radius: 6px; padding: 10px 13px; background: #fffefa; color: #55705a; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.journey-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#motion-toggle, #sound-toggle { border: 1px solid #dae5d8; border-radius: 6px; padding: 10px 13px; background: #fffefa; color: #55705a; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 #motion-toggle span { margin-right: 6px; color: var(--orange); }
 #motion-toggle:disabled { opacity: .5; cursor: default; }
+.sound-status { margin: 0; padding: 0 28px 12px; color: #803e2c; font-size: 12px; }
 .map-controls { padding: 0 28px 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: #55705a; font-size: 12px; }
 .map-controls label { font-weight: 700; }
 .map-controls input { accent-color: var(--orange); }
