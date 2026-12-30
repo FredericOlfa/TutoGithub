@@ -6,13 +6,15 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 
-function setup({ unsupported = false } = {}) {
+function setup({ unsupported = false, initialState = "suspended" } = {}) {
   const button = {
     attributes: {},
     addEventListener(_type, listener) { this.click = listener; },
-    setAttribute(name, value) { this.attributes[name] = value; }
+    setAttribute(name, value) { this.attributes[name] = value; },
+    contains(target) { return target === this; }
   };
   const status = { hidden: true };
+  const listeners = {};
   const contexts = [];
   const timers = new Map();
   let nextTimer = 0;
@@ -26,8 +28,10 @@ function setup({ unsupported = false } = {}) {
       this.destination = {};
       this.oscillators = [];
       this.gains = [];
+      this.state = initialState;
       contexts.push(this);
     }
+    addEventListener() {}
     createGain() {
       const gain = { gain: audioParameter(), connect: target => target };
       this.gains.push(gain);
@@ -43,11 +47,14 @@ function setup({ unsupported = false } = {}) {
       this.oscillators.push(oscillator);
       return oscillator;
     }
-    async resume() {}
+    async resume() { this.state = "running"; }
     async close() { this.closed = true; }
   }
   const sandbox = {
-    document: { getElementById: id => id === "sound-toggle" ? button : status },
+    document: {
+      getElementById: id => id === "sound-toggle" ? button : status,
+      addEventListener: (type, listener) => { listeners[type] = listener; }
+    },
     window: unsupported ? {} : { AudioContext },
     console: { error() {} },
     setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; },
@@ -56,13 +63,13 @@ function setup({ unsupported = false } = {}) {
   vm.createContext(sandbox);
   const script = fs.readFileSync(path.join(__dirname, "..", "site", "sounds.js"), "utf8");
   vm.runInContext(script, sandbox);
-  return { button, status, contexts, timers, sounds: vm.runInContext("fredSounds", sandbox) };
+  return { button, status, contexts, timers, listeners, sounds: vm.runInContext("fredSounds", sandbox) };
 }
 
-test("sound requires activation and reacts once per state transition", async () => {
+test("sound reacts once per state transition", async () => {
   const { button, contexts, timers, sounds } = setup();
   sounds.setState("resting");
-  assert.equal(contexts.length, 0);
+  assert.equal(contexts[0].oscillators.length, 0);
 
   await button.click();
   const audio = contexts[0];
@@ -89,6 +96,31 @@ test("sound requires activation and reacts once per state transition", async () 
   await button.click();
   assert.equal(contexts.length, 2);
   assert.equal(timers.size, 1);
+});
+
+test("sounds start by default if autoplay is allowed and stay muted when switched off", async () => {
+  const { button, contexts, timers, listeners } = setup({ initialState: "running" });
+  assert.equal(button.attributes["aria-pressed"], "true");
+  assert.equal(contexts[0].oscillators.length, 2);
+  await button.click();
+  listeners.pointerdown({ target: {} });
+  assert.equal(timers.size, 0);
+  assert.equal(contexts.length, 1);
+});
+
+test("blocked autoplay starts at the first interaction or via the sound button", async () => {
+  const first = setup();
+  assert.equal(first.status.hidden, false);
+  await first.listeners.pointerdown({ target: {} });
+  assert.equal(first.button.attributes["aria-pressed"], "true");
+  assert.equal(first.timers.size, 1);
+  assert.equal(first.status.hidden, true);
+
+  const second = setup();
+  second.listeners.pointerdown({ target: second.button });
+  await second.button.click();
+  assert.equal(second.button.attributes["aria-pressed"], "true");
+  assert.equal(second.timers.size, 1);
 });
 
 test("the quieter background music plays the opening of Jingle Bells", async () => {

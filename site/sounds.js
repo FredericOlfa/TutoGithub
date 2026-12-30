@@ -21,6 +21,7 @@ const fredSounds = (() => {
   let master;
   let enabled = false;
   let busy = false;
+  let autoPending = true;
   let timer;
   let panicTimer;
   let panicGain;
@@ -100,45 +101,95 @@ const fredSounds = (() => {
     }
   }
 
-  button.addEventListener("click", async () => {
+  function prepareAudio() {
+    if (!AudioContext) throw new Error("Web Audio is not supported");
+    if (!context) {
+      context = new AudioContext();
+      master = context.createGain();
+      master.connect(context.destination);
+    }
+  }
+
+  function finishStart() {
+    if (enabled) return;
+    master.gain.setValueAtTime(0.3, context.currentTime);
+    enabled = true;
+    autoPending = false;
+    button.textContent = "♫ Couper les sons";
+    button.setAttribute("aria-pressed", "true");
+    status.hidden = true;
+    playMusic();
+    if (state === "panic") startPanic();
+  }
+
+  function reportError(error) {
+    console.error("Could not change the sound state.", error);
+    status.textContent = "Le son est indisponible. Veuillez réessayer.";
+    status.hidden = false;
+  }
+
+  async function startSound() {
     if (busy) return;
     busy = true;
     try {
-      if (enabled) {
-        enabled = false;
-        clearTimeout(timer);
-        stopPanic();
-        master.gain.setValueAtTime(0, context.currentTime);
-        button.textContent = "♫ Activer les sons";
-        button.setAttribute("aria-pressed", "false");
-        const previousContext = context;
-        context = undefined;
-        master = undefined;
-        await previousContext.close();
-      } else {
-        if (!AudioContext) throw new Error("Web Audio is not supported");
-        if (!context) {
-          context = new AudioContext();
-          master = context.createGain();
-          master.connect(context.destination);
-        }
-        await context.resume();
-        master.gain.setValueAtTime(0.3, context.currentTime);
-        enabled = true;
-        button.textContent = "♫ Couper les sons";
-        button.setAttribute("aria-pressed", "true");
-        playMusic();
-        if (state === "panic") startPanic();
-      }
+      prepareAudio();
+      await context.resume();
+      finishStart();
+    } catch (error) {
+      reportError(error);
+    } finally {
+      busy = false;
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (busy) return;
+    if (!enabled) {
+      await startSound();
+      return;
+    }
+    busy = true;
+    autoPending = false;
+    enabled = false;
+    clearTimeout(timer);
+    stopPanic();
+    master.gain.setValueAtTime(0, context.currentTime);
+    button.textContent = "♫ Activer les sons";
+    button.setAttribute("aria-pressed", "false");
+    const previousContext = context;
+    context = undefined;
+    master = undefined;
+    try {
+      await previousContext.close();
       status.hidden = true;
     } catch (error) {
-      console.error("Could not change the sound state.", error);
-      status.textContent = "Le son est indisponible. Veuillez réessayer.";
-      status.hidden = false;
+      reportError(error);
     } finally {
       busy = false;
     }
   });
+
+  function startOnInteraction(event) {
+    if (autoPending && !button.contains(event.target)) return startSound();
+  }
+  document.addEventListener("pointerdown", startOnInteraction);
+  document.addEventListener("keydown", startOnInteraction);
+
+  try {
+    prepareAudio();
+    if (context.state === "running") {
+      finishStart();
+    } else {
+      status.textContent = "Les sons démarreront après votre première interaction.";
+      status.hidden = false;
+      context.addEventListener("statechange", () => {
+        if (autoPending && context?.state === "running") finishStart();
+      });
+    }
+  } catch (error) {
+    autoPending = false;
+    reportError(error);
+  }
 
   return { setState };
 })();

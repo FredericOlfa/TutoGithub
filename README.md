@@ -50,7 +50,8 @@ flies magically to the nearest stop when dropped (instantly when reduced
 motion is preferred). The map recentres on him and follow mode resumes, even if
 it was paused. His journey resumes if it was playing before he was grabbed.
 
-Use “Activer les sons” below the map to start a quiet rendition of “Jingle Bells” and
-sound effects for Fred's changes of state. Sound starts only after a click or
-keyboard activation; the same button turns both music and effects off.
+The site plays a quiet rendition of “Jingle Bells” and sound effects for Fred's
+changes of state by default. If the browser blocks autoplay, sounds start after
+the first click or keyboard interaction. Use the button below the map to turn
+both music and effects off or back on.
 The panic sounds repeat while Fred is being held and stop when he is released.
