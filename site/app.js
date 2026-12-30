@@ -172,7 +172,14 @@ if (typeof L === "undefined") {
       </svg>
     </div>`
   });
-  const fred = L.marker(points[0], { icon: elf, interactive: false, pane: "fredPane", zIndexOffset: 1000 }).addTo(map);
+  const fred = L.marker(points[0], {
+    icon: elf,
+    draggable: true,
+    title: "Attrapez Fred pour le déplacer",
+    alt: "Fred le lutin, déplaçable sur la carte",
+    pane: "fredPane",
+    zIndexOffset: 1000
+  }).addTo(map);
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const segmentWeights = segments.map(distance => Math.sqrt(distance));
@@ -275,9 +282,16 @@ if (typeof L === "undefined") {
   const jokeDuration = 10000;
   const greetingDuration = place => place.givesGifts ? giftDuration : stopDuration;
   const arrivalDuration = place => greetingDuration(place) + (place.joke ? speechPause + jokeDuration : 0);
-  const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
-    places.reduce((sum, place) => sum + arrivalDuration(place), 0);
+  const arrivalOffsets = [];
+  let totalDuration = 0;
+  places.forEach((place, index) => {
+    arrivalOffsets.push(totalDuration);
+    totalDuration += arrivalDuration(place);
+    if (index < travelTimes.length) totalDuration += travelTimes[index];
+  });
   let playing = !reducedMotion.matches && totalDistance > 0;
+  let dragging = false;
+  let resumeAfterDrag = false;
   let elapsed = 0;
   let lastFrame;
   const speech = fred.getElement().querySelector(".fred-speech");
@@ -303,8 +317,49 @@ if (typeof L === "undefined") {
   function updateButton() {
     toggle.setAttribute("aria-pressed", String(playing));
     toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Reprendre le voyage';
-    fred.getElement().classList.toggle("is-paused", !playing);
+    fred.getElement().classList.toggle("is-paused", !playing && !dragging);
   }
+
+  fred.on("dragstart", () => {
+    dragging = true;
+    resumeAfterDrag = playing;
+    playing = false;
+    lastFrame = undefined;
+    const element = fred.getElement();
+    element.classList.remove("is-running", "is-giving");
+    element.classList.add("is-panicked", "is-speaking");
+    speech.textContent = "Au secours ! Où vais-je atterrir ?";
+    speech.classList.remove("is-joke");
+    updateButton();
+  });
+
+  fred.on("dragend", () => {
+    const droppedPosition = fred.getLatLng();
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+    points.forEach((point, index) => {
+      const distance = droppedPosition.distanceTo(point);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    const place = places[nearestIndex];
+    fred.setLatLng(points[nearestIndex]);
+    currentSegment = Math.min(nearestIndex, Math.max(0, segments.length - 1));
+    elapsed = arrivalOffsets[nearestIndex];
+    lastFrame = undefined;
+    dragging = false;
+    playing = resumeAfterDrag;
+    resumeAfterDrag = false;
+
+    const element = fred.getElement();
+    element.classList.remove("is-panicked", "is-running");
+    element.classList.toggle("is-giving", Boolean(place.givesGifts));
+    element.classList.toggle("is-speaking", speakAtStop(place, 0));
+    updateButton();
+  });
 
   function frame(time) {
     if (playing) {

@@ -43,7 +43,8 @@ h1 em { color: var(--orange); font-weight: 400; }
 .leaflet-container { font-family: "DM Sans", sans-serif; }
 .leaflet-tooltip.place-label { border: 0; border-radius: 5px; padding: 6px 9px; color: var(--ink); background: #fffefa; box-shadow: 0 2px 8px #2a473322; font-size: 11px; font-weight: 700; }
 .leaflet-tooltip-top.place-label::before { border-top-color: #fffefa; }
-.fred-marker { background: transparent; border: 0; }
+.fred-marker { background: transparent; border: 0; cursor: grab; }
+.fred-marker:active { cursor: grabbing; }
 .fred-speech { display: none; position: absolute; bottom: 78px; left: 34px; width: max-content; max-width: 220px; padding: 8px 11px; transform: translateX(-50%); border-radius: 9px; background: #fffefa; box-shadow: 0 3px 12px #2a473333; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.4; text-align: center; pointer-events: none; }
 .fred-speech.is-joke { background: #fde4eb; }
 .fred-speech::after { position: absolute; bottom: -5px; left: calc(50% - 5px); width: 10px; height: 10px; transform: rotate(45deg); background: inherit; content: ""; }
@@ -61,6 +62,8 @@ h1 em { color: var(--orange); font-weight: 400; }
 .is-running .fred-running-view { display: block; }
 .fred-leg, .fred-arm { transform-origin: 34px 50px; animation: swing .55s ease-in-out infinite alternate; }
 .fred-leg-right, .fred-arm-left { animation-direction: alternate-reverse; }
+.is-panicked .fred-arm, .is-panicked .fred-leg { animation: panic .16s ease-in-out infinite alternate; }
+.is-panicked .fred-arm-left, .is-panicked .fred-leg-right { animation-direction: alternate-reverse; }
 .fred-run-leg { transform-origin: 34px 55px; animation: run-leg .28s ease-in-out infinite alternate; }
 .fred-run-leg-front, .fred-run-arm-back { animation-direction: alternate-reverse; }
 .fred-run-arm { transform-origin: 34px 43px; animation: run-arm .28s ease-in-out infinite alternate; }
@@ -71,6 +74,7 @@ h1 em { color: var(--orange); font-weight: 400; }
 @keyframes gift { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(calc(-50% + var(--gift-x)), calc(-50% + var(--gift-y))) scale(1); } }
 @keyframes dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-5px) rotate(8deg); } }
 @keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes panic { from { transform: rotate(-65deg); } to { transform: rotate(65deg); } }
 @keyframes run-leg { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
 @keyframes run-arm { from { transform: rotate(-40deg); } to { transform: rotate(40deg); } }
 .journey-footer { min-height: 72px; padding: 15px 28px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }

@@ -44,3 +44,6 @@ Dragging or zooming the map pauses the follow mode; use “Recentrer sur Fred”
 change the zoom mode, or adjust the radius to resume it. Pausing Fred's
 animation does not disable map following. Zoom transitions are immediate when
 the visitor prefers reduced motion.
+Visitors can also grab Fred on the map: he panics while being dragged, then
+snaps to the nearest stop when dropped. His journey resumes if it was playing
+before he was grabbed.
