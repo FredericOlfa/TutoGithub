@@ -271,7 +271,10 @@ if (typeof L === "undefined") {
   const travelTimes = segmentWeights.map(weight => weight > 0 ? Math.max(3000, duration * weight / totalWeight) : 0);
   const stopDuration = 2500;
   const giftDuration = 5000;
-  const arrivalDuration = place => place.givesGifts ? giftDuration : stopDuration;
+  const speechPause = 300;
+  const jokeDuration = 10000;
+  const greetingDuration = place => place.givesGifts ? giftDuration : stopDuration;
+  const arrivalDuration = place => greetingDuration(place) + (place.joke ? speechPause + jokeDuration : 0);
   const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
     places.reduce((sum, place) => sum + arrivalDuration(place), 0);
   let playing = !reducedMotion.matches && totalDistance > 0;
@@ -279,9 +282,17 @@ if (typeof L === "undefined") {
   let lastFrame;
   const speech = fred.getElement().querySelector(".fred-speech");
 
-  function updateSpeech(place) {
-    const message = `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
+  function updateSpeech(place, joking = false) {
+    const message = joking ? place.joke : `Je suis à ${place.name}.${place.givesGifts ? " Je distribue des cadeaux par milliers." : ""}`;
     if (speech.textContent !== message) speech.textContent = message;
+    speech.classList.toggle("is-joke", joking);
+  }
+
+  function speakAtStop(place, time) {
+    const greeting = time < greetingDuration(place);
+    const joking = !greeting && time >= greetingDuration(place) + speechPause;
+    if (greeting || joking) updateSpeech(place, joking);
+    return greeting || joking;
   }
 
   if (!playing) {
@@ -306,9 +317,8 @@ if (typeof L === "undefined") {
       const firstPlace = places[0];
       if (remaining < arrivalDuration(firstPlace)) {
         position = points[0];
-        giving = Boolean(firstPlace.givesGifts);
-        speaking = true;
-        updateSpeech(firstPlace);
+        giving = Boolean(firstPlace.givesGifts) && remaining < greetingDuration(firstPlace);
+        speaking = speakAtStop(firstPlace, remaining);
       } else {
         remaining -= arrivalDuration(firstPlace);
         for (let i = 0; i < segments.length; i++) {
@@ -328,9 +338,8 @@ if (typeof L === "undefined") {
           if (remaining < arrivalDuration(place)) {
             position = points[i + 1];
             currentSegment = i;
-            giving = Boolean(place.givesGifts);
-            speaking = true;
-            updateSpeech(place);
+            giving = Boolean(place.givesGifts) && remaining < greetingDuration(place);
+            speaking = speakAtStop(place, remaining);
             break;
           }
           remaining -= arrivalDuration(place);
