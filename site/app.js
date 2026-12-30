@@ -185,6 +185,9 @@ if (typeof L === "undefined") {
   const fred = L.marker(points[0], {
     icon: elf,
     draggable: true,
+    // Scroll the map when Fred is held near an edge; the padding fits his whole body.
+    autoPan: true,
+    autoPanPadding: [60, 110],
     title: "Attrapez Fred pour le déplacer",
     alt: "Fred le lutin, déplaçable sur la carte",
     pane: "fredPane",
