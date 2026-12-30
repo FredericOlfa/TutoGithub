@@ -122,6 +122,9 @@ if (typeof L === "undefined") {
     iconSize: [68, 82],
     iconAnchor: [34, 76],
     html: `<div class="fred-speech" role="status" aria-live="polite"></div>
+    <div class="fred-magic" aria-hidden="true">
+      <span>✦</span><span>★</span><span>✧</span><span>✦</span><span>★</span><span>✧</span>
+    </div>
     <div class="fred-gifts" aria-hidden="true">
       <span>🎁</span><span>🎁</span><span>🎁</span>
     </div>
@@ -143,10 +146,17 @@ if (typeof L === "undefined") {
           <path d="M23 51 Q34 55 45 51" fill="none" stroke="#e9b65d" stroke-width="3"/>
           <circle cx="34" cy="31" r="13" fill="#f3c9a0" stroke="#304839" stroke-width="2"/>
           <circle cx="30" cy="31" r="1.3" fill="#304839"/><circle cx="38" cy="31" r="1.3" fill="#304839"/>
-          <path d="M31 36 Q34 39 38 36" fill="none" stroke="#a9574c" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="fred-mouth-normal" d="M31 36 Q34 39 38 36" fill="none" stroke="#a9574c" stroke-width="1.5" stroke-linecap="round"/>
+          <path class="fred-mouth-panic" d="M32 35 Q34 33 36 35 Q38 37 36 39 Q34 41 32 38 Q31 37 32 35Z" fill="#a9574c"/>
           <path d="M20 25 Q20 13 30 7 Q36 3 41 4 Q36 10 40 15 Q43 19 47 23 L47 25 Q34 21 20 26Z" fill="#d16b4b" stroke="#304839" stroke-width="2" stroke-linejoin="round"/>
           <path d="M20 25 Q34 21 47 25" fill="none" stroke="#e9b65d" stroke-width="3" stroke-linecap="round"/>
           <circle cx="41" cy="4" r="3" fill="#e9b65d"/>
+          <g class="fred-sweat" fill="#79b9d1" stroke="#487c91" stroke-width="1">
+            <!-- Each drop is rotated around the head so it flies away along its own ray. -->
+            ${[[-55, 0], [55, .35], [-90, .47], [90, .12], [-125, .23], [125, .58]].map(([angle, delay]) =>
+              `<g transform="translate(34 31) rotate(${angle})"><path class="fred-sweat-drop" style="animation-delay: -${delay}s" d="M0 -16 C-2 -20 -6 -27 0 -27 C6 -27 2 -20 0 -16Z"/></g>`
+            ).join("")}
+          </g>
         </g>
         <g class="fred-running-view">
           <ellipse cx="34" cy="76" rx="17" ry="4" fill="#263c30" opacity=".2"/>
@@ -172,7 +182,17 @@ if (typeof L === "undefined") {
       </svg>
     </div>`
   });
-  const fred = L.marker(points[0], { icon: elf, interactive: false, pane: "fredPane", zIndexOffset: 1000 }).addTo(map);
+  const fred = L.marker(points[0], {
+    icon: elf,
+    draggable: true,
+    // Scroll the map when Fred is held near an edge; the padding fits his whole body.
+    autoPan: true,
+    autoPanPadding: [60, 110],
+    title: "Attrapez Fred pour le déplacer",
+    alt: "Fred le lutin, déplaçable sur la carte",
+    pane: "fredPane",
+    zIndexOffset: 1000
+  }).addTo(map);
   const segments = points.slice(1).map((point, index) => points[index].distanceTo(point));
   const totalDistance = segments.reduce((sum, distance) => sum + distance, 0);
   const segmentWeights = segments.map(distance => Math.sqrt(distance));
@@ -225,24 +245,38 @@ if (typeof L === "undefined") {
     updatingView = false;
   }
 
-  function resumeFollowing() {
+  function enableFollowing() {
     following = true;
     zoomTarget = undefined;
     recenter.hidden = true;
     followStatus.textContent = "Suivi de Fred activé";
+  }
+
+  function resumeFollowing() {
+    enableFollowing();
     followFred();
+  }
+
+  function stopZoomTransition() {
+    if (!zooming) return;
+    updatingView = true;
+    map.fire("zoom");
+    map._moveEnd(true);
+    updatingView = false;
+    zooming = false;
+  }
+
+  // Camera moves made by the code must not suspend the follow mode.
+  function moveCamera(move) {
+    updatingView = true;
+    move();
+    updatingView = false;
   }
 
   function suspendFollowing() {
     if (!updatingView && following) {
       following = false;
-      if (zooming) {
-        updatingView = true;
-        map.fire("zoom");
-        map._moveEnd(true);
-        updatingView = false;
-        zooming = false;
-      }
+      stopZoomTransition();
       recenter.hidden = false;
       followStatus.textContent = "Suivi suspendu";
     }
@@ -275,9 +309,19 @@ if (typeof L === "undefined") {
   const jokeDuration = 10000;
   const greetingDuration = place => place.givesGifts ? giftDuration : stopDuration;
   const arrivalDuration = place => greetingDuration(place) + (place.joke ? speechPause + jokeDuration : 0);
-  const totalDuration = travelTimes.reduce((sum, time) => sum + time, 0) +
-    places.reduce((sum, place) => sum + arrivalDuration(place), 0);
+  const arrivalOffsets = [];
+  let totalDuration = 0;
+  places.forEach((place, index) => {
+    arrivalOffsets.push(totalDuration);
+    totalDuration += arrivalDuration(place);
+    if (index < travelTimes.length) totalDuration += travelTimes[index];
+  });
   let playing = !reducedMotion.matches && totalDistance > 0;
+  let dragging = false;
+  let resumeAfterDrag = false;
+  const flightDuration = 1800;
+  let flight;
+  let landingTimer;
   let elapsed = 0;
   let lastFrame;
   const speech = fred.getElement().querySelector(".fred-speech");
@@ -303,10 +347,114 @@ if (typeof L === "undefined") {
   function updateButton() {
     toggle.setAttribute("aria-pressed", String(playing));
     toggle.innerHTML = playing ? '<span aria-hidden="true">Ⅱ</span> Mettre en pause' : '<span aria-hidden="true">▶</span> Reprendre le voyage';
-    fred.getElement().classList.toggle("is-paused", !playing);
+    toggle.disabled = totalDistance === 0 || Boolean(flight);
+    fred.getElement().classList.toggle("is-paused", !playing && !dragging && !flight);
   }
 
+  function addSparkle(position) {
+    const spread = () => Math.random() * 36 - 18;
+    const sparkle = L.marker(position, {
+      icon: L.divIcon({ className: "fred-trail", iconSize: [28, 28], iconAnchor: [14 + spread(), 50 + spread()], html: "<span>✦</span>" }),
+      interactive: false,
+      keyboard: false,
+      pane: "fredPane"
+    }).addTo(map);
+    sparkle.getElement().style.setProperty("--drift", `${spread() * 2}px`);
+    setTimeout(() => sparkle.remove(), 1600);
+  }
+
+  function land(index) {
+    const place = places[index];
+    flight = undefined;
+    fred.setLatLng(points[index]);
+    elapsed = arrivalOffsets[index];
+    lastFrame = undefined;
+    playing = resumeAfterDrag;
+
+    const element = fred.getElement();
+    element.classList.remove("is-flying");
+    element.classList.toggle("is-giving", Boolean(place.givesGifts));
+    element.classList.toggle("is-speaking", speakAtStop(place, 0));
+    if (!reducedMotion.matches) {
+      element.classList.add("is-landed");
+      landingTimer = setTimeout(() => element.classList.remove("is-landed"), 900);
+    }
+    updateButton();
+  }
+
+  function fly(time) {
+    flight.start ??= time;
+    const progress = Math.min((time - flight.start) / flightDuration, 1);
+    const easing = progress * progress * (3 - 2 * progress);
+    const position = map.unproject(flight.from.add(flight.to.subtract(flight.from).multiplyBy(easing)), 0);
+    fred.setLatLng(position);
+    if (following) {
+      // Slide the view onto Fred, then keep him centred; the trail shows his movement.
+      const catchUp = Math.min((time - flight.start) / 600, 1);
+      const offset = map.project(position, 0).subtract(flight.viewFrom);
+      const center = map.unproject(flight.viewFrom.add(offset.multiplyBy(catchUp * catchUp * (3 - 2 * catchUp))), 0);
+      moveCamera(() => map.setView(center, map.getZoom(), { animate: false }));
+    }
+    if (time - flight.lastSparkle > 40) {
+      addSparkle(position);
+      flight.lastSparkle = time;
+    }
+    if (progress === 1) land(flight.index);
+  }
+
+  fred.on("dragstart", () => {
+    // Catching Fred in mid-air keeps the play state he had before the first grab.
+    if (!flight) resumeAfterDrag = playing;
+    flight = undefined;
+    dragging = true;
+    playing = false;
+    lastFrame = undefined;
+    clearTimeout(landingTimer);
+    stopZoomTransition();
+    moveCamera(() => map.stop());
+    const element = fred.getElement();
+    element.classList.remove("is-running", "is-giving", "is-flying", "is-landed");
+    element.classList.add("is-panicked", "is-speaking");
+    speech.textContent = "Au secours ! Où vais-je atterrir ?";
+    speech.classList.remove("is-joke");
+    updateButton();
+  });
+
+  fred.on("dragend", () => {
+    const droppedPosition = fred.getLatLng();
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+    points.forEach((point, index) => {
+      const distance = droppedPosition.distanceTo(point);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+
+    currentSegment = Math.min(nearestIndex, Math.max(0, segments.length - 1));
+    dragging = false;
+    const element = fred.getElement();
+    element.classList.remove("is-panicked");
+    enableFollowing();
+    if (reducedMotion.matches) {
+      land(nearestIndex);
+      return;
+    }
+    flight = {
+      index: nearestIndex,
+      from: map.project(droppedPosition, 0),
+      to: map.project(points[nearestIndex], 0),
+      viewFrom: map.project(map.getCenter(), 0),
+      lastSparkle: 0
+    };
+    element.classList.add("is-flying");
+    speech.textContent = "Abracadabra !";
+    updateButton();
+  });
+
   function frame(time) {
+    if (flight) fly(time);
     if (playing) {
       if (lastFrame !== undefined) elapsed = (elapsed + time - lastFrame) % totalDuration;
       let remaining = elapsed;
@@ -350,7 +498,8 @@ if (typeof L === "undefined") {
       fred.getElement().classList.toggle("is-running", running);
       fred.getElement().classList.toggle("is-speaking", speaking);
     }
-    if (following) followFred(time);
+    // Following Fred while he is held would pull him away from the pointer; fly() handles flights.
+    if (following && !dragging && !flight) followFred(time);
     lastFrame = time;
     requestAnimationFrame(frame);
   }

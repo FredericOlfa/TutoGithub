@@ -43,7 +43,27 @@ h1 em { color: var(--orange); font-weight: 400; }
 .leaflet-container { font-family: "DM Sans", sans-serif; }
 .leaflet-tooltip.place-label { border: 0; border-radius: 5px; padding: 6px 9px; color: var(--ink); background: #fffefa; box-shadow: 0 2px 8px #2a473322; font-size: 11px; font-weight: 700; }
 .leaflet-tooltip-top.place-label::before { border-top-color: #fffefa; }
-.fred-marker { background: transparent; border: 0; }
+.fred-marker { background: transparent; border: 0; cursor: grab; }
+.fred-marker:active { cursor: grabbing; }
+.fred-mouth-panic, .fred-sweat-drop { display: none; }
+.is-panicked .fred-mouth-normal { display: none; }
+.is-panicked .fred-mouth-panic, .is-panicked .fred-sweat-drop { display: block; }
+.is-panicked .fred-sweat-drop { animation: sweat-burst .7s ease-out infinite; }
+.fred-magic { display: none; position: absolute; left: 34px; top: 40px; pointer-events: none; }
+.is-flying .fred-magic, .is-landed .fred-magic { display: block; }
+.fred-magic span { position: absolute; color: #ffd45c; font-size: 20px; text-shadow: 0 0 6px #fff, 0 0 12px #c77dff; }
+.fred-magic span:nth-child(1) { --angle: 0deg; }
+.fred-magic span:nth-child(2) { --angle: 60deg; }
+.fred-magic span:nth-child(3) { --angle: 120deg; }
+.fred-magic span:nth-child(4) { --angle: 180deg; }
+.fred-magic span:nth-child(5) { --angle: 240deg; }
+.fred-magic span:nth-child(6) { --angle: 300deg; }
+.is-flying .fred-magic span { animation: magic-orbit .9s linear infinite; }
+.is-landed .fred-magic span { animation: magic-burst .9s ease-out forwards; }
+.is-flying .fred-dance svg { filter: drop-shadow(0 0 5px #ffd45c) drop-shadow(0 0 12px #c77dff); }
+.fred-trail { pointer-events: none; }
+.fred-trail span { display: block; color: #ffd45c; font-size: 30px; line-height: 28px; text-align: center; text-shadow: 0 0 3px #7b2cbf, 0 0 12px #c77dff; animation: magic-trail 1.6s ease-out forwards; }
+.fred-trail:nth-of-type(even) span { color: #c77dff; text-shadow: 0 0 3px #fff, 0 0 12px #ffd45c; }
 .fred-speech { display: none; position: absolute; bottom: 78px; left: 34px; width: max-content; max-width: 220px; padding: 8px 11px; transform: translateX(-50%); border-radius: 9px; background: #fffefa; box-shadow: 0 3px 12px #2a473333; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.4; text-align: center; pointer-events: none; }
 .fred-speech.is-joke { background: #fde4eb; }
 .fred-speech::after { position: absolute; bottom: -5px; left: calc(50% - 5px); width: 10px; height: 10px; transform: rotate(45deg); background: inherit; content: ""; }
@@ -61,6 +81,8 @@ h1 em { color: var(--orange); font-weight: 400; }
 .is-running .fred-running-view { display: block; }
 .fred-leg, .fred-arm { transform-origin: 34px 50px; animation: swing .55s ease-in-out infinite alternate; }
 .fred-leg-right, .fred-arm-left { animation-direction: alternate-reverse; }
+.is-panicked .fred-arm, .is-panicked .fred-leg { animation: panic .16s ease-in-out infinite alternate; }
+.is-panicked .fred-arm-left, .is-panicked .fred-leg-right { animation-direction: alternate-reverse; }
 .fred-run-leg { transform-origin: 34px 55px; animation: run-leg .28s ease-in-out infinite alternate; }
 .fred-run-leg-front, .fred-run-arm-back { animation-direction: alternate-reverse; }
 .fred-run-arm { transform-origin: 34px 43px; animation: run-arm .28s ease-in-out infinite alternate; }
@@ -69,8 +91,13 @@ h1 em { color: var(--orange); font-weight: 400; }
 .is-paused .fred-run-leg, .is-paused .fred-run-arm { animation-play-state: paused; }
 .is-running .fred-dance { animation: none; }
 @keyframes gift { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(calc(-50% + var(--gift-x)), calc(-50% + var(--gift-y))) scale(1); } }
+@keyframes sweat-burst { from { opacity: 1; transform: translateY(0); } 60% { opacity: 1; } to { opacity: 0; transform: translateY(-26px); } }
+@keyframes magic-orbit { from { transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-40px); } to { transform: translate(-50%, -50%) rotate(calc(var(--angle) + 360deg)) translateY(-40px); } }
+@keyframes magic-burst { from { opacity: 1; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-20px) scale(1.4); } to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-70px) scale(.4); } }
+@keyframes magic-trail { from { opacity: 1; transform: translate(0, 0) scale(1.2); } to { opacity: 0; transform: translate(var(--drift), 24px) scale(.3) rotate(180deg); } }
 @keyframes dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-5px) rotate(8deg); } }
 @keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes panic { from { transform: rotate(-65deg); } to { transform: rotate(65deg); } }
 @keyframes run-leg { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
 @keyframes run-arm { from { transform: rotate(-40deg); } to { transform: rotate(40deg); } }
 .journey-footer { min-height: 72px; padding: 15px 28px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
