@@ -13,6 +13,7 @@
   <script defer src="places.js"></script>
   <script defer src="sounds.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="promo.js"></script>
   <script data-goatcounter="https://fredthx.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -84,6 +85,29 @@
       <span>Une histoire de lutin, de villages et de petits pas. <b>♥</b></span>
     </footer>
   </div>
+  <dialog id="promo-dialog" class="promo-dialog" aria-labelledby="promo-title" aria-describedby="promo-description promo-disclaimer">
+    <form method="dialog">
+      <button class="promo-close" type="submit" aria-label="Fermer la publicité">×</button>
+    </form>
+    <div class="promo-art" aria-hidden="true">
+      <svg viewBox="0 0 120 120" focusable="false">
+        <path d="M35 20h50v34H35z" fill="#f7f6ee" stroke="#263d32" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M30 52h60c0 25-13 42-30 42S30 77 30 52Z" fill="#fffefa" stroke="#263d32" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="59" rx="18" ry="9" fill="#dfe9dc" stroke="#ce6a49" stroke-width="4"/>
+        <path d="M43 96h34" stroke="#263d32" stroke-width="5" stroke-linecap="round"/>
+        <path d="m89 19 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-8Z" fill="#ce6a49"/>
+      </svg>
+    </div>
+    <p class="promo-label">Publicité fictive <span aria-hidden="true">·</span> Offre d’après-Noël</p>
+    <h2 id="promo-title">Fred a retrouvé un carton !</h2>
+    <p id="promo-description" class="promo-copy">Quelques abattants Olfa auraient échappé à l’inventaire des cadeaux. Le lutin fait de la place dans l’atelier pour la prochaine tournée.</p>
+    <p class="promo-stamp">Remise magique : <strong>0 %</strong></p>
+    <p id="promo-disclaimer" class="promo-disclaimer">C’est une blague : aucune promotion réelle n’est proposée ici.</p>
+    <div class="promo-actions">
+      <a href="https://www.olfa.fr/" target="_blank" rel="noopener noreferrer">Découvrir Olfa <span aria-hidden="true">↗</span></a>
+      <form method="dialog"><button type="submit">Continuer ma visite</button></form>
+    </div>
+  </dialog>
   <script>
     const visitorCount = document.querySelector("#visitor-count");
 

@@ -135,6 +135,23 @@ h1 em { color: var(--orange); font-weight: 400; }
 .stop-detail p:last-child { margin-bottom: 0; }
 .next-stop { margin: 23px 0 0; text-align: center; color: #9baa9a; font-family: "DM Serif Display", Georgia, serif; font-style: italic; font-size: 14px; }
 .next-stop span { color: var(--orange); }
+.promo-dialog { position: relative; width: min(440px, calc(100% - 32px)); max-width: none; padding: 34px; overflow: visible; border: 1px solid #e3e9de; border-radius: 16px; background: #fffefa; color: var(--ink); box-shadow: 0 20px 70px #17251b55; text-align: center; }
+.promo-dialog::backdrop { background: #18251dcc; backdrop-filter: blur(3px); }
+.promo-dialog form { margin: 0; }
+.promo-close { position: absolute; top: 11px; right: 12px; width: 34px; height: 34px; border: 1px solid #dae5d8; border-radius: 50%; background: #fffefa; color: var(--ink); font-size: 23px; line-height: 1; cursor: pointer; }
+.promo-art { display: grid; place-items: center; width: 100px; height: 100px; margin: 0 auto 18px; border-radius: 50%; background: #eff5ed; }
+.promo-art svg { width: 76px; height: 76px; }
+.promo-label { margin: 0 0 10px; color: var(--orange); font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.promo-dialog h2 { margin: 0 0 10px; font-size: 30px; line-height: 1.1; }
+.promo-copy { margin: 0 auto 16px; color: #78867a; font-size: 13px; line-height: 1.6; }
+.promo-stamp { display: inline-block; margin: 0 0 12px; padding: 8px 12px; border: 1px dashed #ce6a49; border-radius: 6px; color: #a64d32; font-size: 12px; transform: rotate(-2deg); }
+.promo-stamp strong { font-size: 15px; }
+.promo-disclaimer { margin: 0 0 22px; color: #78867a; font-size: 10px; }
+.promo-actions { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: 9px; }
+.promo-actions a, .promo-actions button { display: inline-flex; justify-content: center; align-items: center; min-height: 40px; padding: 10px 14px; border: 1px solid #dae5d8; border-radius: 6px; background: #fffefa; color: #55705a; font: inherit; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.promo-actions a { border-color: var(--orange); background: var(--orange); color: white; }
+.promo-actions a span { margin-left: 7px; }
+.promo-dialog button:focus-visible, .promo-actions a:focus-visible { outline: 3px solid #263d32; outline-offset: 3px; }
 footer { display: flex; justify-content: space-between; gap: 20px; padding: 23px 0 30px; border-top: 1px solid #dfe4d9; color: #9aa89a; font-size: 10px; }
 footer > span:first-child { color: #6e8371; font-weight: 700; letter-spacing: .12em; }
 footer b { color: var(--orange); }
