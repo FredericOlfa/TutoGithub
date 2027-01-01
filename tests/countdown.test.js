@@ -8,7 +8,7 @@ const path = require("node:path");
 
 function runCountdown(now) {
   const element = { textContent: "" };
-  let scheduledDelay;
+  let intervalDelay;
   class FixedDate extends Date {
     constructor(...args) {
       super(...(args.length ? args : [now]));
@@ -28,29 +28,29 @@ function runCountdown(now) {
       }
     },
     window: {
-      setTimeout(callback, delay) {
-        scheduledDelay = delay;
+      setInterval(callback, delay) {
+        intervalDelay = delay;
       }
     }
   };
 
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "site", "countdown.js"), "utf8"), context);
-  return { text: element.textContent, scheduledDelay };
+  return { text: element.textContent, intervalDelay };
 }
 
-test("the countdown shows calendar days until Fred returns", () => {
+test("the countdown shows days, hours, minutes and seconds until Fred returns", () => {
   const { text } = runCountdown(new Date(2027, 0, 1, 12).getTime());
 
-  assert.equal(text, "357 jours");
+  assert.equal(text, "356 jours, 12 heures, 0 minute, 0 seconde");
 });
 
-test("the countdown uses the singular and never goes below zero", () => {
-  assert.equal(runCountdown(new Date(2027, 11, 23, 12).getTime()).text, "1 jour");
-  assert.equal(runCountdown(new Date(2027, 11, 25, 12).getTime()).text, "0 jours");
+test("the countdown formats singular units and never goes below zero", () => {
+  assert.equal(runCountdown(new Date(2027, 11, 23, 23, 59, 59).getTime()).text, "0 jour, 0 heure, 0 minute, 1 seconde");
+  assert.equal(runCountdown(new Date(2027, 11, 25).getTime()).text, "0 jour, 0 heure, 0 minute, 0 seconde");
 });
 
-test("the countdown schedules a refresh for the next midnight", () => {
-  const { scheduledDelay } = runCountdown(new Date(2027, 0, 1, 12).getTime());
+test("the countdown refreshes every second", () => {
+  const { intervalDelay } = runCountdown(new Date(2027, 0, 1, 12).getTime());
 
-  assert.ok(scheduledDelay > 0 && scheduledDelay <= 24 * 60 * 60 * 1000);
+  assert.equal(intervalDelay, 1000);
 });

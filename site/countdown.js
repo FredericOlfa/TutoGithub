@@ -1,25 +1,27 @@
 "use strict";
 
 const daysLeft = document.getElementById("days-left");
-const dayInMilliseconds = 24 * 60 * 60 * 1000;
-const returnDate = Date.UTC(2027, 11, 24);
+const secondsPerDay = 24 * 60 * 60;
+const secondsPerHour = 60 * 60;
+const returnDate = new Date(2027, 11, 24).getTime();
 
 function updateCountdown() {
-  const today = new Date();
-  const todayAtUtcMidnight = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const remainingDays = Math.max(0, Math.ceil((returnDate - todayAtUtcMidnight) / dayInMilliseconds));
-  daysLeft.textContent = `${remainingDays} ${remainingDays === 1 ? "jour" : "jours"}`;
-}
+  let remainingSeconds = Math.max(0, Math.ceil((returnDate - Date.now()) / 1000));
+  const days = Math.floor(remainingSeconds / secondsPerDay);
+  remainingSeconds %= secondsPerDay;
+  const hours = Math.floor(remainingSeconds / secondsPerHour);
+  remainingSeconds %= secondsPerHour;
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
 
-function updateAtNextMidnight() {
-  const now = new Date();
-  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-
-  window.setTimeout(() => {
-    updateCountdown();
-    updateAtNextMidnight();
-  }, nextMidnight.getTime() - now.getTime());
+  const formatUnit = (value, singular, plural) => `${value} ${value > 1 ? plural : singular}`;
+  daysLeft.textContent = [
+    formatUnit(days, "jour", "jours"),
+    formatUnit(hours, "heure", "heures"),
+    formatUnit(minutes, "minute", "minutes"),
+    formatUnit(seconds, "seconde", "secondes")
+  ].join(", ");
 }
 
 updateCountdown();
-updateAtNextMidnight();
+window.setInterval(updateCountdown, 1000);
