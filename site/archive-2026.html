@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4eb">
+  <meta name="description" content="L’archive 2026 du voyage de Fred le lutin en France.">
+  <title>Archive 2026 | Les escapades de Fred</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="places.js"></script>
+  <script defer src="sounds.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="promo.js"></script>
+  <script data-goatcounter="https://fredthx.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Les escapades de Fred, accueil">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>LES ESCAPADES <small>DE FRED</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="visitor-count">Visites du site : <span id="visitor-count" role="status" aria-live="polite">Chargement…</span></span>
+        <a class="top-link" href="https://github.com/FredericOlfa/TutoGithub">Le livre sur GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="accueil">
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span></span> UN PETIT LUTIN, UNE GRANDE AVENTURE</p>
+          <h1>En route avec <em>Fred.</em></h1>
+          <p class="intro-copy">De village en village, suivez les petits pas dansants de notre lutin préféré au fil de son histoire.</p>
+        </div>
+        <div class="intro-stamp" aria-hidden="true"><span>FAIT AVEC</span><strong>♥</strong><span>EN FRANCE</span></div>
+      </section>
+
+      <section class="journey" aria-labelledby="journey-title">
+        <div class="map-header">
+          <div>
+            <p class="eyebrow">CARNET DE VOYAGE <span class="eyebrow-dash">—</span> FRANCE</p>
+            <h2 id="journey-title">Le voyage de Fred <span>✳</span></h2>
+          </div>
+          <span class="map-badge"><span></span> ARCHIVE 2026</span>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map" aria-label="Carte du trajet de Fred entre les étapes de son histoire"></div>
+          <p id="map-error" class="map-error" hidden>La carte n’a pas pu être chargée. Vérifiez votre connexion Internet et rechargez la page.</p>
+          <div class="map-note" aria-hidden="true"><span>✦</span> Attrapez Fred pour le déplacer !</div>
+        </div>
+
+        <div class="journey-footer">
+          <div class="legend"><span class="legend-line"></span> LE CHEMIN DE FRED <span class="legend-separator"></span> <span class="legend-dot"></span> UNE ÉTAPE</div>
+          <div class="journey-actions">
+            <button id="sound-toggle" type="button" aria-pressed="false">♫ Activer les sons</button>
+            <button id="motion-toggle" type="button" aria-pressed="true" disabled><span aria-hidden="true">Ⅱ</span> Mettre en pause</button>
+          </div>
+        </div>
+        <p id="sound-status" class="sound-status" role="status" hidden></p>
+        <div class="map-controls">
+          <label for="adaptive-zoom"><input id="adaptive-zoom" type="checkbox" checked disabled> Zoom adaptatif</label>
+          <label for="follow-radius">Rayon autour de Fred : <output id="radius-value" for="follow-radius">100 km</output></label>
+          <input id="follow-radius" type="range" min="10" max="500" step="10" value="100" disabled>
+          <button id="recenter" type="button" hidden>Recentrer sur Fred</button>
+          <span id="follow-status" class="follow-status" role="status">Suivi de Fred activé</span>
+        </div>
+      </section>
+
+      <section class="stops" aria-labelledby="stops-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">AU FIL DES PAGES</p><h2 id="stops-title">Les étapes de l’histoire<span>.</span></h2></div>
+          <p>Chaque lieu raconte un petit bout de son aventure.</p>
+        </div>
+        <ol id="stops-list" class="stops-list"></ol>
+        <p class="next-stop"><span>✳</span> Et la suite ? Elle reste à écrire...</p>
+      </section>
+    </main>
+    <footer>
+      <span>LES ESCAPADES DE FRED</span>
+      <span>Une histoire de lutin, de villages et de petits pas. <b>♥</b></span>
+    </footer>
+  </div>
+  <dialog id="promo-dialog" class="promo-dialog" aria-labelledby="promo-title" aria-describedby="promo-description">
+    <form method="dialog">
+      <button class="promo-close" type="submit" aria-label="Fermer la publicité">×</button>
+    </form>
+    <div class="promo-art" aria-hidden="true">
+      <svg viewBox="0 0 120 120" focusable="false">
+        <path d="M35 20h50v34H35z" fill="#f7f6ee" stroke="#263d32" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M30 52h60c0 25-13 42-30 42S30 77 30 52Z" fill="#fffefa" stroke="#263d32" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="60" cy="59" rx="18" ry="9" fill="#dfe9dc" stroke="#ce6a49" stroke-width="4"/>
+        <path d="M43 96h34" stroke="#263d32" stroke-width="5" stroke-linecap="round"/>
+        <path d="m89 19 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1 4-8Z" fill="#ce6a49"/>
+      </svg>
+    </div>
+    <p class="promo-label">Publicité fictive <span aria-hidden="true">·</span> Offre d’après-Noël</p>
+    <h2 id="promo-title">Fred a retrouvé un carton !</h2>
+    <p id="promo-description" class="promo-copy">Quelques abattants Olfa auraient échappé à l’inventaire des cadeaux. Le lutin fait de la place dans l’atelier pour la prochaine tournée.</p>
+    <p class="promo-stamp">Remise magique : <strong>-99 %</strong></p>
+    <p class="promo-code">Saisissez le code <strong>LUTIN</strong>.</p>
+    <div class="promo-actions">
+      <a href="https://www.olfa.fr/" target="_blank" rel="noopener noreferrer">Découvrir Olfa <span aria-hidden="true">↗</span></a>
+      <form method="dialog"><button type="submit">Continuer ma visite</button></form>
+    </div>
+  </dialog>
+  <script>
+    const visitorCount = document.querySelector("#visitor-count");
+
+    fetch("https://fredthx.goatcounter.com/counter/TOTAL.json")
+      .then((response) => {
+        if (response.status === 403) {
+          visitorCount.textContent = "à activer dans GoatCounter";
+          return null;
+        }
+        if (!response.ok) {
+          throw new Error(`GoatCounter returned HTTP ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        if (data) {
+          if (typeof data.count !== "string") {
+            throw new Error("GoatCounter returned an invalid visitor count");
+          }
+          visitorCount.textContent = data.count;
+        }
+      })
+      .catch((error) => {
+        visitorCount.textContent = "indisponible";
+        console.error("Could not load the GoatCounter visitor count.", error);
+      });
+  </script>
+</body>
+</html>
