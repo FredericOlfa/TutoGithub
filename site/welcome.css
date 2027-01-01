@@ -63,7 +63,7 @@ h1 em {
   margin: 0;
   color: #ce6a49;
   font-family: Georgia, serif;
-  font-size: clamp(40px, 9vw, 64px);
+  font-size: clamp(28px, 6.3vw, 44.8px);
   line-height: 1.1;
 }
 
