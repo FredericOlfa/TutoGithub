@@ -12,6 +12,8 @@ The static website in `site/` follows Fred's journey on an OpenStreetMap map.
 It uses Leaflet and map tiles over the Internet; no build step is needed.
 To try it locally, run `python -m http.server 8000` from the repository root
 and open `http://localhost:8000/site/`.
+The home page welcomes visitors while Fred is on leave. His 2026 journey is
+available from the home page's archive link.
 
 When a chapter adds a destination, add an entry in story order to `site/places.js`
 with its name, chapter, description, `[latitude, longitude]` coordinates and
